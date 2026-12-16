@@ -1,0 +1,86 @@
+{
+  "connections":[{"id":"account","name":"GitHub account","origin":"https://api.github.com"}],
+  "resources":[{"id":"repository","type":"repository","name":"Owner/repository"}],
+  "operations":[
+    {
+      "id":"pull-page","name":"Read a page of pull requests",
+      "availability":["script"],"effects":["read","outbound"],
+      "connection":"account","resources":["repository"],
+      "input":{"type":"object","additionalProperties":false,"required":["resource","state","page","per_page"],"properties":{
+        "resource":{"type":"string","format":"resource"},"state":{"type":"string","enum":["open"]},
+        "page":{"type":"integer","minimum":1,"maximum":8},"per_page":{"type":"integer","minimum":1,"maximum":10}
+      }},
+      "output":{"type":"object","required":["items"],"properties":{"items":{"type":"array","items":{"type":"object"},"maxItems":10}}},
+      "execution":{"adapter":"http","method":"GET","url":"https://api.github.com/repos/{owner}/{repo}/pulls",
+        "query":["state","page","per_page"],"resultKey":"items"}
+    },
+    {
+      "id":"open-pulls","name":"Find recent open pull requests",
+      "availability":["view"],"effects":["read","outbound"],
+      "connection":"account","resources":["repository"],
+      "input":{"type":"object","additionalProperties":false,"required":["resource","state","limit"],"properties":{
+        "resource":{"type":"string","format":"resource"},"state":{"type":"string","enum":["open"]},
+        "limit":{"type":"integer","minimum":1,"maximum":30}
+      }},
+      "output":{"type":"object","required":["items","pages","partial"],"properties":{
+        "items":{"type":"array","maxItems":30,"items":{"type":"object"}},
+        "pages":{"type":"integer"},"partial":{"type":"boolean"}
+      }},
+      "execution":{"adapter":"javascript","script":"connector/scripts/pulls.js","reads":["pull-page"]}
+    },
+    {
+      "id":"checks","name":"Read the latest check runs for a head commit",
+      "availability":["script"],"effects":["read","outbound"],
+      "connection":"account","resources":["repository"],
+      "input":{"type":"object","additionalProperties":false,"required":["resource","sha"],"properties":{
+        "resource":{"type":"string","format":"resource"},"sha":{"type":"string","minLength":40,"maxLength":64}
+      }},
+      "output":{"type":"object","required":["data"],"properties":{"data":{"type":"object","required":["check_runs"],"properties":{
+        "check_runs":{"type":"array","items":{"type":"object"}}
+      }}}},
+      "execution":{"adapter":"http","method":"GET","url":"https://api.github.com/repos/{owner}/{repo}/commits/{sha}/check-runs"}
+    },
+    {
+      "id":"comments","name":"Read discussion comments",
+      "availability":["script"],"effects":["read","outbound"],
+      "connection":"account","resources":["repository"],
+      "input":{"type":"object","additionalProperties":false,"required":["resource","number","page","per_page"],"properties":{
+        "resource":{"type":"string","format":"resource"},"number":{"type":"integer","minimum":1},
+        "page":{"type":"integer","minimum":1,"maximum":5},"per_page":{"type":"integer","minimum":1,"maximum":20}
+      }},
+      "output":{"type":"object","required":["items"],"properties":{"items":{"type":"array","items":{"type":"object"}}}},
+      "execution":{"adapter":"http","method":"GET","url":"https://api.github.com/repos/{owner}/{repo}/issues/{number}/comments",
+        "query":["page","per_page"],"resultKey":"items"}
+    },
+    {
+      "id":"inspect","name":"Checks and comments",
+      "availability":["view"],"effects":["read","outbound"],
+      "connection":"account","resources":["repository"],
+      "input":{"type":"object","additionalProperties":false,"required":["resource","number","sha"],"properties":{
+        "resource":{"type":"string","format":"resource"},"number":{"type":"integer","minimum":1},
+        "sha":{"type":"string","minLength":40,"maxLength":64}
+      }},
+      "output":{"type":"object","required":["items","partial"],"properties":{
+        "items":{"type":"array","items":{"type":"object"}},"partial":{"type":"boolean"}
+      }},
+      "execution":{"adapter":"javascript","script":"connector/scripts/inspect.js","reads":["checks","comments"]}
+    },
+    {
+      "id":"post","name":"Post one review comment",
+      "availability":["view"],"effects":["create","outbound"],
+      "connection":"account","resources":["repository"],
+      "input":{"type":"object","additionalProperties":false,"required":["resource","number","body"],"properties":{
+        "resource":{"type":"string","format":"resource"},"number":{"type":"integer","minimum":1},
+        "body":{"type":"string","minLength":1,"maxLength":1600}
+      }},
+      "output":{"type":"object","required":["status","data"],"properties":{
+        "status":{"type":"integer","enum":[201]},
+        "data":{"type":"object","required":["id","body","html_url"],"properties":{
+          "id":{"type":"integer","minimum":1},"body":{"type":"string"},"html_url":{"type":"string"}
+        }}
+      }},
+      "execution":{"adapter":"http","method":"POST","url":"https://api.github.com/repos/{owner}/{repo}/issues/{number}/comments","body":["body"]},
+      "verification":{"status":201,"equals":{"data.body":"body"},"id":"data.id"}
+    }
+  ]
+}

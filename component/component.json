@@ -1,12 +1,18 @@
 {
   "schemaVersion": 1,
-  "id": "writing",
-  "name": "Writing",
+  "id": "github",
+  "name": "GitHub",
   "version": "1.0.0",
   "minAidesVersion": "0.5.0",
-  "description": "Polish a paragraph while preserving its meaning.",
+  "description": "Review open pull requests, inspect recent checks and comments, and post an approved comment.",
   "license": "MIT",
+  "connectors": [
+    {"id":"repository","name":"GitHub repository","entry":"connector/repository.json"}
+  ],
+  "views": [
+    {"id":"pulls","name":"Pull requests","entry":"views/pulls.json","requires":["connector:repository"]}
+  ],
   "skills": [
-    { "id": "example", "name": "Edit prose", "entry": "skills/example/SKILL.md" }
+    {"id":"review-pr","name":"Review a pull request","entry":"skills/review-pr/SKILL.md","requires":["connector:repository"]}
   ]
 }

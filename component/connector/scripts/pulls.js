@@ -1,0 +1,29 @@
+// Pull only the pages needed by this view. Ignore duplicate PRs if the remote
+// collection changed between requests. Never follow a URL returned by a row.
+function main(input, sdk) {
+  const {resource, state, limit} = input
+  if (!resource || state !== 'open' || !Number.isInteger(limit) || limit < 1 || limit > 30) {
+    throw new Error('Invalid pull request options')
+  }
+  const items = [], seen = new Set()
+  const per_page = Math.min(10, limit)
+  for (let page = 1; page <= 8; page++) {
+    const response = sdk.operations.read('pull-page', {resource, state, page, per_page})
+    const rows = response.items
+    if (!Array.isArray(rows) || rows.length > per_page) throw new Error('Invalid page')
+    for (const row of rows) {
+      const number = row.number, sha = row.head?.sha
+      if (!Number.isSafeInteger(number) || number < 1 || typeof row.title !== 'string' ||
+          typeof sha !== 'string' || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(sha)) {
+        throw new Error('Invalid pull request')
+      }
+      if (row.state !== state || seen.has(number)) continue
+      seen.add(number)
+      items.push({number, title:row.title.slice(0,256), author:row.user?.login || 'unknown',
+                  sha, state, updated:row.updated_at})
+      if (items.length === limit) return {items, pages:page, partial:false}
+    }
+    if (rows.length < per_page) return {items, pages:page, partial:false}
+  }
+  return {items, pages:8, partial:true}
+}

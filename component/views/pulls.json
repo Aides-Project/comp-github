@@ -1,0 +1,26 @@
+{
+  "title":"Open pull requests",
+  "configuration":{"type":"object","required":["resource"],"properties":{
+    "resource":{"type":"string","format":"resource","title":"Repository"}
+  }},
+  "dataSources":[{"id":"pulls","operation":"open-pulls","input":{"resource":"$state.resource","state":"open","limit":15}}],
+  "state":{"body":""},
+  "actions":[
+    {"id":"inspect","name":"Checks and comments","operation":"inspect",
+     "input":{"resource":"$state.resource","number":"$row.number","sha":"$row.sha"}},
+    {"id":"post","name":"Review and post…","operation":"post",
+     "input":{"resource":"$state.resource","number":"$row.number","body":"$state.body"}}
+  ],
+  "layout":[
+    {"type":"table","source":"pulls","fields":["number","title","author"],"action":"inspect"},
+    {"type":"group","title":"Post a comment","children":[
+      {"type":"text","text":"Write a comment, then choose the target below. Check the repository, number and text in Aides before approving."},
+      {"type":"input","id":"body","title":"Comment"},
+      {"type":"list","source":"pulls","fields":["number","title"],"action":"post","visibleWhen":"compose"}
+    ]},
+    {"type":"toggle","id":"compose","title":"Show comment targets"}
+  ],
+  "emptyState":"No open pull requests found.",
+  "errorState":"Check the selected repository, account and operation permissions.",
+  "accessibility":"Open pull requests with check runs and discussion"
+}
