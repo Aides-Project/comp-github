@@ -31,3 +31,11 @@ node .aides-tools/cli/index.mts verify dist/*.zip dist/*.sha256
 Set `AIDES_DESKTOP` to an isolated AidesDesktop executable. Run `node .aides-tools/cli/index.mts preview component views/pulls.json normal test/fixtures/preview.json` and repeat with empty, error and denied. For integration tests, set `AIDES_GITHUB_ZIP` to the absolute path of the final archive and run `AIDES_ENABLE_MLX=0 swift test --filter ComponentDeliveryTests` from the app checkout. This uses real host bindings and QuickJS with mock HTTP responses and temporary credentials.
 
 [MIT license](LICENSE)
+
+## Distribution
+
+In an Aides version with signed catalog support, open **Settings → Components** and look for this package in the current official list. Check the source and version before confirming. Enable entries separately in an Area. A local ZIP creates an independent installation.
+
+Only a release maintainer may tag a reviewed commit on the protected default branch. Use a stable vX.Y.Z tag matching the manifest. Tag checks use read-only access. The [central publisher](https://github.com/Aides-Project/components/tree/main/registry) verifies the source identity, tag, commit and successful checks before signing a recommendation. A tag alone does not make the package available. Do not upload assets manually or move an existing tag.
+
+Forks outside Aides-Project publish their own GitHub Release with a verified ZIP and SHA-256 file. They use no official registry credentials and inherit no user permissions.

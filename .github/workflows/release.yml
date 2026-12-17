@@ -3,7 +3,13 @@ on:
   push:
     tags: ['v*.*.*']
 permissions:
-  contents: write
+  contents: read
 jobs:
-  component:
-    uses: Aides-Project/components/.github/workflows/release.yml@d0e4c7342949bce0755542b4fd9a94f14c4bcdf5
+  official:
+    if: github.repository_owner_id == '368857922'
+    uses: Aides-Project/components/.github/workflows/check.yml@85825e0a2c09f1f55bbec3be90db24d296250c60
+  independent:
+    if: github.repository_owner_id != '368857922'
+    permissions:
+      contents: write
+    uses: Aides-Project/components/.github/workflows/release.yml@85825e0a2c09f1f55bbec3be90db24d296250c60
