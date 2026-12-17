@@ -1,26 +1,83 @@
 {
   "title":"Open pull requests",
-  "configuration":{"type":"object","required":["resource"],"properties":{
-    "resource":{"type":"string","format":"resource","title":"Repository"}
-  }},
+  "configuration":{
+    "type":"object",
+    "required":["resource"],
+    "properties":{"resource":{"type":"string","format":"resource","title":"Repository"}}
+  },
   "dataSources":[{"id":"pulls","operation":"open-pulls","input":{"resource":"$state.resource","state":"open","limit":15}}],
   "state":{"body":""},
   "actions":[
-    {"id":"inspect","name":"Checks and comments","operation":"inspect",
-     "input":{"resource":"$state.resource","number":"$row.number","sha":"$row.sha"}},
-    {"id":"post","name":"Review and post…","operation":"post",
-     "input":{"resource":"$state.resource","number":"$row.number","body":"$state.body"}}
+    {
+      "id":"inspect",
+      "name":"Checks and comments",
+      "operation":"inspect",
+      "input":{"resource":"$state.resource","number":"$row.number","sha":"$row.sha"}
+    },
+    {
+      "id":"post",
+      "name":"Review and post…",
+      "operation":"post",
+      "input":{"resource":"$state.resource","number":"$row.number","body":"$state.body"}
+    }
   ],
   "layout":[
-    {"type":"table","source":"pulls","fields":["number","title","author"],"action":"inspect"},
-    {"type":"group","title":"Post a comment","children":[
-      {"type":"text","text":"Write a comment, then choose the target below. Check the repository, number and text in Aides before approving."},
-      {"type":"input","id":"body","title":"Comment"},
-      {"type":"list","source":"pulls","fields":["number","title"],"action":"post","visibleWhen":"compose"}
-    ]},
-    {"type":"toggle","id":"compose","title":"Show comment targets"}
+    {"type":"binding","title":"Repository","id":"resource"},
+    {
+      "type":"list",
+      "source":"pulls",
+      "fields":["title","number","author","updated"],
+      "columns":{
+        "title":{"label":"Title","format":"text"},
+        "number":{"label":"PR","format":"text"},
+        "author":{"label":"Author","format":"text"},
+        "updated":{"label":"Updated","format":"dateTime","timeZone":"local","detail":true}
+      },
+      "children":[
+        {"type":"button","title":"Checks and comments","action":"inspect"},
+        {
+          "type":"result",
+          "title":"Checks and comments",
+          "action":"inspect",
+          "fields":["name","kind","detail"],
+          "columns":{
+            "name":{"label":"Name","format":"text"},
+            "kind":{"label":"Type","format":"text"},
+            "detail":{"label":"Details","format":"text"}
+          }
+        },
+        {"type":"input","title":"Comment","id":"body"},
+        {"type":"button","title":"Review and post…","action":"post"},
+        {
+          "type":"result",
+          "title":"Posted",
+          "action":"post",
+          "fields":["status"],
+          "columns":{"status":{"label":"HTTP status","format":"text"}}
+        }
+      ]
+    }
   ],
   "emptyState":"No open pull requests found.",
   "errorState":"Check the selected repository, account and operation permissions.",
-  "accessibility":"Open pull requests with check runs and discussion"
+  "accessibility":"Open pull requests with check runs and discussion",
+  "presentationVersion":2,
+  "translations":{
+    "Open pull requests":"待处理的拉取请求",
+    "No open pull requests found.":"没有待处理的拉取请求。",
+    "Check the selected repository, account and operation permissions.":"请检查仓库、账号和操作权限。",
+    "Open pull requests with check runs and discussion":"查看拉取请求、检查结果和讨论",
+    "Repository":"仓库",
+    "Title":"标题",
+    "Author":"作者",
+    "Updated":"更新时间",
+    "Checks and comments":"检查与评论",
+    "Name":"名称",
+    "Type":"类型",
+    "Details":"详情",
+    "Comment":"评论",
+    "Review and post…":"核对并发布…",
+    "Posted":"已发布",
+    "HTTP status":"HTTP 状态"
+  }
 }

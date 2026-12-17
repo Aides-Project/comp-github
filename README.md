@@ -1,15 +1,17 @@
 # GitHub for Aides
 
+Development version 1.1.0 requires Aides 0.6.0 on the host and a paired app with native presentation 2. The published 1.0.0 package remains available for older apps.
+
 Browse up to 15 recent open pull requests, check a head commit, read the discussion and post a comment after reviewing its destination and text. The component uses native Aides controls and the GitHub REST API. It never opens a browser, launches the GitHub CLI or asks a model to handle your token.
 
 ## Set up
 
-1. Install a verified ZIP in **Settings → Components**. The package uses Component Schema v1 and requires Aides 0.5.0 or later.
+1. Install a verified ZIP in **Settings → Components**. The package uses Component Schema v1 and requires Aides 0.6.0 or later.
 2. On the host Mac, open the Area’s component settings. Choose GitHub and connect an account for the exact service origin `https://api.github.com`. Use a fine-grained token limited to the intended repositories. Grant read access for [pull requests](https://docs.github.com/en/rest/pulls/pulls), [checks](https://docs.github.com/en/rest/checks/runs) and [issue comments](https://docs.github.com/en/rest/issues/comments). Enable comment creation only if needed.
 3. Add a repository binding. Name the account and enter each repository as `owner/repo` on its own line. For the table, allow **Find recent open pull requests** and **Read a page of pull requests**. For details, also allow **Checks and comments**, **Read the latest check runs for a head commit** and **Read discussion comments**. Leave **Post one review comment** off for a read-only setup.
 4. Add a Pull requests view, choose that exact connector binding and select the repository. Create another binding for a different account. Choose the view from the Area Dashboard. Opening it reads only the selected repository. Reload to refresh the table.
 5. Use **Checks and comments** on a row to inspect its current head SHA and discussion. Rows may move across API pages while you browse. The view deduplicates them, stops when the requested count is reached and marks capped results as partial. Details include the first page of checks and up to 100 comments, truncated at 1,600 characters each.
-6. To comment, enter the text, show comment targets, then choose **Review and post…** on the intended row. Review the repository, PR number, account and body in the host approval prompt. On success Aides checks the HTTP 201 response, returned ID and matching body. If delivery is uncertain, inspect the discussion on GitHub before taking any further action. Never resubmit an uncertain write automatically.
+6. To comment, expand the intended pull request, enter the comment and choose **Review and post…** on the intended row. Review the repository, PR number, account and body in the host approval prompt. On success Aides checks the HTTP 201 response, returned ID and matching body. If delivery is uncertain, inspect the discussion on GitHub before taking any further action. Never resubmit an uncertain write automatically.
 
 The optional Review a pull request Skill works only with material explicitly supplied in a chat. It has no automatic access to a view, account, comment operation or chat history from another Area.
 
@@ -25,7 +27,7 @@ node .aides-tools/cli/index.mts validate
 node .aides-tools/cli/index.mts test component test/fixtures/contracts.json
 node --test test/*.test.mjs
 node .aides-tools/cli/index.mts package
-node .aides-tools/cli/index.mts verify dist/*.zip dist/*.sha256
+node .aides-tools/cli/index.mts verify dist/github-1.1.0.zip dist/github-1.1.0.zip.sha256
 ```
 
 Set `AIDES_DESKTOP` to an isolated AidesDesktop executable. Run `node .aides-tools/cli/index.mts preview component views/pulls.json normal test/fixtures/preview.json` and repeat with empty, error and denied. For integration tests, set `AIDES_GITHUB_ZIP` to the absolute path of the final archive and run `AIDES_ENABLE_MLX=0 swift test --filter ComponentDeliveryTests` from the app checkout. This uses real host bindings and QuickJS with mock HTTP responses and temporary credentials.

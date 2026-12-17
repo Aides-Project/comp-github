@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 · Unreleased
+
+- Select a pull request before composing a comment and keep checks, destination and approval together.
+- Require Aides 0.6.0 and a paired client with native presentation 2. Existing data keeps its format.
+
 ## 1.0.0
 
 - Bind a repository to an account and read open pull requests with bounded pagination.

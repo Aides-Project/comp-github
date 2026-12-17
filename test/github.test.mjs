@@ -104,3 +104,11 @@ test('the single write needs user intent and an independently checked receipt', 
   assert.deepEqual(view.actions.find(action=>action.operation==='post').input,
                    {resource:'$state.resource',number:'$row.number',body:'$state.body'})
 })
+
+test('Comment form is scoped to one expanded PR',()=>{
+  const list=view.layout.find(node=>node.type==='list')
+  assert.equal(list.fields[0],'title')
+  assert.equal(view.layout.some(node=>node.id==='body'),false)
+  assert.ok(list.children.some(node=>node.id==='body'))
+  assert.ok(list.children.some(node=>node.type==='button' && node.action==='post'))
+})
