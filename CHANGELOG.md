@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0 · Unreleased
+
+Use shared English and Simplified Chinese messages with native presentation 3. Requires Aides 0.7.0. Existing data and permissions are unchanged.
+
 ## 1.1.0 · Unreleased
 
 - Select a pull request before composing a comment and keep checks, destination and approval together.

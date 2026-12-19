@@ -1,83 +1,148 @@
 {
-  "title":"Open pull requests",
-  "configuration":{
-    "type":"object",
-    "required":["resource"],
-    "properties":{"resource":{"type":"string","format":"resource","title":"Repository"}}
+  "title": "@l10n:pulls.title",
+  "configuration": {
+    "type": "object",
+    "required": [
+      "resource"
+    ],
+    "properties": {
+      "resource": {
+        "type": "string",
+        "format": "resource",
+        "title": "@l10n:pulls.repository"
+      }
+    }
   },
-  "dataSources":[{"id":"pulls","operation":"open-pulls","input":{"resource":"$state.resource","state":"open","limit":15}}],
-  "state":{"body":""},
-  "actions":[
+  "dataSources": [
     {
-      "id":"inspect",
-      "name":"Checks and comments",
-      "operation":"inspect",
-      "input":{"resource":"$state.resource","number":"$row.number","sha":"$row.sha"}
-    },
-    {
-      "id":"post",
-      "name":"Review and post…",
-      "operation":"post",
-      "input":{"resource":"$state.resource","number":"$row.number","body":"$state.body"}
+      "id": "pulls",
+      "operation": "open-pulls",
+      "input": {
+        "resource": "$state.resource",
+        "state": "open",
+        "limit": 15
+      }
     }
   ],
-  "layout":[
-    {"type":"binding","title":"Repository","id":"resource"},
+  "state": {
+    "body": ""
+  },
+  "actions": [
     {
-      "type":"list",
-      "source":"pulls",
-      "fields":["title","number","author","updated"],
-      "columns":{
-        "title":{"label":"Title","format":"text"},
-        "number":{"label":"PR","format":"text"},
-        "author":{"label":"Author","format":"text"},
-        "updated":{"label":"Updated","format":"dateTime","timeZone":"local","detail":true}
+      "id": "inspect",
+      "name": "@l10n:pulls.inspect",
+      "operation": "inspect",
+      "input": {
+        "resource": "$state.resource",
+        "number": "$row.number",
+        "sha": "$row.sha"
+      }
+    },
+    {
+      "id": "post",
+      "name": "@l10n:pulls.submit",
+      "operation": "post",
+      "input": {
+        "resource": "$state.resource",
+        "number": "$row.number",
+        "body": "$state.body"
+      }
+    }
+  ],
+  "layout": [
+    {
+      "type": "binding",
+      "title": "@l10n:pulls.repository",
+      "id": "resource"
+    },
+    {
+      "type": "list",
+      "source": "pulls",
+      "fields": [
+        "title",
+        "number",
+        "author",
+        "updated"
+      ],
+      "columns": {
+        "title": {
+          "label": "@l10n:pulls.prTitle",
+          "format": "text"
+        },
+        "number": {
+          "label": "@l10n:pulls.prLabel",
+          "format": "text"
+        },
+        "author": {
+          "label": "@l10n:pulls.author",
+          "format": "text"
+        },
+        "updated": {
+          "label": "@l10n:pulls.updated",
+          "format": "dateTime",
+          "timeZone": "local",
+          "detail": true
+        }
       },
-      "children":[
-        {"type":"button","title":"Checks and comments","action":"inspect"},
+      "children": [
         {
-          "type":"result",
-          "title":"Checks and comments",
-          "action":"inspect",
-          "fields":["name","kind","detail"],
-          "columns":{
-            "name":{"label":"Name","format":"text"},
-            "kind":{"label":"Type","format":"text"},
-            "detail":{"label":"Details","format":"text"}
+          "type": "button",
+          "title": "@l10n:pulls.inspect",
+          "action": "inspect"
+        },
+        {
+          "type": "result",
+          "title": "@l10n:pulls.inspect",
+          "action": "inspect",
+          "fields": [
+            "name",
+            "kind",
+            "detail"
+          ],
+          "columns": {
+            "name": {
+              "label": "@l10n:pulls.name",
+              "format": "text"
+            },
+            "kind": {
+              "label": "@l10n:pulls.type",
+              "format": "text"
+            },
+            "detail": {
+              "label": "@l10n:pulls.details",
+              "format": "text"
+            }
           }
         },
-        {"type":"input","title":"Comment","id":"body"},
-        {"type":"button","title":"Review and post…","action":"post"},
         {
-          "type":"result",
-          "title":"Posted",
-          "action":"post",
-          "fields":["status"],
-          "columns":{"status":{"label":"HTTP status","format":"text"}}
+          "type": "input",
+          "title": "@l10n:pulls.comment",
+          "id": "body"
+        },
+        {
+          "type": "button",
+          "title": "@l10n:pulls.submit",
+          "action": "post"
+        },
+        {
+          "type": "result",
+          "title": "@l10n:pulls.posted",
+          "action": "post",
+          "fields": [
+            "status"
+          ],
+          "columns": {
+            "status": {
+              "label": "@l10n:pulls.httpStatus",
+              "format": "text"
+            }
+          }
         }
       ]
     }
   ],
-  "emptyState":"No open pull requests found.",
-  "errorState":"Check the selected repository, account and operation permissions.",
-  "accessibility":"Open pull requests with check runs and discussion",
-  "presentationVersion":2,
-  "translations":{
-    "Open pull requests":"待处理的拉取请求",
-    "No open pull requests found.":"没有待处理的拉取请求。",
-    "Check the selected repository, account and operation permissions.":"请检查仓库、账号和操作权限。",
-    "Open pull requests with check runs and discussion":"查看拉取请求、检查结果和讨论",
-    "Repository":"仓库",
-    "Title":"标题",
-    "Author":"作者",
-    "Updated":"更新时间",
-    "Checks and comments":"检查与评论",
-    "Name":"名称",
-    "Type":"类型",
-    "Details":"详情",
-    "Comment":"评论",
-    "Review and post…":"核对并发布…",
-    "Posted":"已发布",
-    "HTTP status":"HTTP 状态"
-  }
+  "emptyState": "@l10n:pulls.empty",
+  "errorState": "@l10n:pulls.error",
+  "accessibility": "@l10n:pulls.accessibility",
+  "presentationVersion": 3
 }

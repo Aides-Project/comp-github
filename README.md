@@ -1,12 +1,12 @@
 # GitHub for Aides
 
-Development version 1.1.0 requires Aides 0.6.0 on the host and a paired app with native presentation 2. The published 1.0.0 package remains available for older apps.
+Development version 1.2.0 requires Aides 0.7.0 on the host and a paired app with native presentation 3. The published 1.0.0 package remains available for older apps.
 
 Browse up to 15 recent open pull requests, check a head commit, read the discussion and post a comment after reviewing its destination and text. The component uses native Aides controls and the GitHub REST API. It never opens a browser, launches the GitHub CLI or asks a model to handle your token.
 
 ## Set up
 
-1. Install a verified ZIP in **Settings → Components**. The package uses Component Schema v1 and requires Aides 0.6.0 or later.
+1. Install a verified ZIP in **Settings → Components**. The package uses Component Schema v1 and requires Aides 0.7.0 or later.
 2. On the host Mac, open the Area’s component settings. Choose GitHub and connect an account for the exact service origin `https://api.github.com`. Use a fine-grained token limited to the intended repositories. Grant read access for [pull requests](https://docs.github.com/en/rest/pulls/pulls), [checks](https://docs.github.com/en/rest/checks/runs) and [issue comments](https://docs.github.com/en/rest/issues/comments). Enable comment creation only if needed.
 3. Add a repository binding. Name the account and enter each repository as `owner/repo` on its own line. For the table, allow **Find recent open pull requests** and **Read a page of pull requests**. For details, also allow **Checks and comments**, **Read the latest check runs for a head commit** and **Read discussion comments**. Leave **Post one review comment** off for a read-only setup.
 4. Add a Pull requests view, choose that exact connector binding and select the repository. Create another binding for a different account. Choose the view from the Area Dashboard. Opening it reads only the selected repository. Reload to refresh the table.
@@ -27,7 +27,7 @@ node .aides-tools/cli/index.mts validate
 node .aides-tools/cli/index.mts test component test/fixtures/contracts.json
 node --test test/*.test.mjs
 node .aides-tools/cli/index.mts package
-node .aides-tools/cli/index.mts verify dist/github-1.1.0.zip dist/github-1.1.0.zip.sha256
+node .aides-tools/cli/index.mts verify dist/github-1.2.0.zip dist/github-1.2.0.zip.sha256
 ```
 
 Set `AIDES_DESKTOP` to an isolated AidesDesktop executable. Run `node .aides-tools/cli/index.mts preview component views/pulls.json normal test/fixtures/preview.json` and repeat with empty, error and denied. For integration tests, set `AIDES_GITHUB_ZIP` to the absolute path of the final archive and run `AIDES_ENABLE_MLX=0 swift test --filter ComponentDeliveryTests` from the app checkout. This uses real host bindings and QuickJS with mock HTTP responses and temporary credentials.
@@ -41,3 +41,12 @@ In an Aides version with signed catalog support, open **Settings → Components*
 Only a release maintainer may tag a reviewed commit on the protected default branch. Use a stable vX.Y.Z tag matching the manifest. Tag checks use read-only access. The [central publisher](https://github.com/Aides-Project/components/tree/main/registry) verifies the source identity, tag, commit and successful checks before signing a recommendation. A tag alone does not make the package available. Do not upload assets manually or move an existing tag.
 
 Forks outside Aides-Project publish their own GitHub Release with a verified ZIP and SHA-256 file. They use no official registry credentials and inherit no user permissions.
+
+## Component languages
+
+Native presentation 3 requires Aides 0.7.0. Keep complete English source messages in
+`component/locales/en.json`. Add a canonical language file such as `fr.json`
+with the same keys. Missing translations use English. Keep IDs, option values,
+paths, operation inputs, and approval details unchanged. Check coverage with
+`node ../components/cli/index.mts locales component` in a sibling development checkout.
+Use that checkout for all v3 commands until the reviewed workflow pin includes v3.
