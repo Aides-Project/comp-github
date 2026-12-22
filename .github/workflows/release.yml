@@ -7,9 +7,9 @@ permissions:
 jobs:
   official:
     if: github.repository_owner_id == '368857922'
-    uses: Aides-Project/components/.github/workflows/check.yml@b58845d235b7188a2ed166bd270c2f92950e85e4
+    uses: Aides-Project/components/.github/workflows/check.yml@f03f5dccee3d99d7ae541014ed22cc97dadfaa89
   independent:
     if: github.repository_owner_id != '368857922'
     permissions:
       contents: write
-    uses: Aides-Project/components/.github/workflows/release.yml@b58845d235b7188a2ed166bd270c2f92950e85e4
+    uses: Aides-Project/components/.github/workflows/release.yml@f03f5dccee3d99d7ae541014ed22cc97dadfaa89

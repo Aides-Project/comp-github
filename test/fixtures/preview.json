@@ -1,9 +1,24 @@
 {
-  "pulls":{
-    "items":[
-      {"number":17,"title":"Keep offline samples isolated","author":"river","state":"open","sha":"1111111111111111111111111111111111111111"},
-      {"number":12,"title":"Verify the response before marking a comment sent","author":"sky","state":"open","sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+  "pulls": {
+    "items": [
+      {
+        "number": 17,
+        "title": "Keep offline samples isolated",
+        "author": "river",
+        "state": "open",
+        "sha": "1111111111111111111111111111111111111111",
+        "id": "example/demo#17"
+      },
+      {
+        "number": 12,
+        "title": "Verify the response before marking a comment sent",
+        "author": "sky",
+        "state": "open",
+        "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "id": "example/demo#12"
+      }
     ],
-    "pages":1,"partial":false
+    "pages": 1,
+    "partial": false
   }
 }

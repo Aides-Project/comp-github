@@ -24,5 +24,6 @@
   "ui.filter": "Filter",
   "ui.no_results": "No results",
   "ui.no_visible_entries": "No visible entries",
-  "ui.copy": "Copy"
+  "ui.copy": "Copy",
+  "pulls.sha": "Head commit"
 }

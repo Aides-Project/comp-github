@@ -19,7 +19,7 @@ function main(input, sdk) {
       }
       if (row.state !== state || seen.has(number)) continue
       seen.add(number)
-      items.push({number, title:row.title.slice(0,256), author:row.user?.login || 'unknown',
+      items.push({id:resource+"#"+number, number, title:row.title.slice(0,256), author:row.user?.login || 'unknown',
                   sha, state, updated:row.updated_at})
       if (items.length === limit) return {items, pages:page, partial:false}
     }

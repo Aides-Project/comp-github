@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 · Unreleased
+
+Use bound resource fields and paginated reads. Add scoped PR references and approved Agent comments. Review new callers on upgrade. No local data migration.
+
 ## 1.2.0 · Unreleased
 
 Use shared English and Simplified Chinese messages with native presentation 3. Requires Aides 0.7.0. Existing data and permissions are unchanged.

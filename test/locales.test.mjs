@@ -8,7 +8,7 @@ test('English and Simplified Chinese cover every page and widget',()=>{
   assert.deepEqual(Object.keys(zh).sort(), Object.keys(en).sort())
   for(const entry of [...manifest.views,...manifest.widgets??[]]){
     const page=load(entry.entry)
-    assert.equal(page.presentationVersion,3)
+    assert.equal(page.presentationVersion,4)
     assert.equal(page.translations,undefined)
     assert.match(page.title,/^@l10n:/)
     for(const [,key] of JSON.stringify(page).matchAll(/"@l10n:([^"]+)"/g)){

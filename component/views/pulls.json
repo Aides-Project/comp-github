@@ -62,7 +62,8 @@
         "title",
         "number",
         "author",
-        "updated"
+        "updated",
+        "sha"
       ],
       "columns": {
         "title": {
@@ -81,6 +82,11 @@
           "label": "@l10n:pulls.updated",
           "format": "dateTime",
           "timeZone": "local",
+          "detail": true
+        },
+        "sha": {
+          "label": "@l10n:pulls.sha",
+          "format": "text",
           "detail": true
         }
       },
@@ -138,11 +144,17 @@
             }
           }
         }
+      ],
+      "reference": [
+        "title",
+        "number",
+        "author",
+        "sha"
       ]
     }
   ],
   "emptyState": "@l10n:pulls.empty",
   "errorState": "@l10n:pulls.error",
   "accessibility": "@l10n:pulls.accessibility",
-  "presentationVersion": 3
+  "presentationVersion": 4
 }
