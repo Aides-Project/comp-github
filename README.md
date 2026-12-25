@@ -136,7 +136,7 @@ with the same keys. Missing translations use English. Keep IDs, option values,
 paths, operation inputs, and approval details unchanged. Check coverage with
 `node .aides-tools/cli/index.mts locales component` with the pinned tools checkout.
 
-Use a disposable debug AidesServer and the [isolated developer flow](https://github.com/Aides-Project/components/blob/e1337eb75ffa3eab055106543100abb69d5bdae2/docs/development.md#reproduce-an-isolated-installation) for ZIP checks. Production uses only the official signed catalog.
+Use a disposable debug AidesServer and the [isolated developer flow](https://github.com/Aides-Project/components/blob/828107a216a45b46ed651277db66817246dd186d/docs/development.md#reproduce-an-isolated-installation) for ZIP checks. Production uses only the official signed catalog.
 
 ## Contributing
 
