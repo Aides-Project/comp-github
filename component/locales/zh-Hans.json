@@ -25,5 +25,20 @@
   "ui.no_results": "无结果",
   "ui.no_visible_entries": "没有可见条目",
   "ui.copy": "复制",
-  "pulls.sha": "最新提交"
+  "pulls.sha": "最新提交",
+  "ui.kind.Check": "检查运行",
+  "ui.kind.Comment": "评论",
+  "ui.kind.Checks": "检查",
+  "ui.kind.Comments": "讨论",
+  "ui.status.empty": "未找到记录。",
+  "ui.status.forkEmpty": "此仓库中没有与派生仓库最新提交对应的检查。",
+  "ui.status.partial": "仅显示部分结果或文字。",
+  "ui.status.denied": "无权读取。请检查账户和仓库权限。",
+  "ui.status.patChecks": "细粒度令牌对私有仓库检查的访问受限。连接 GitHub App 查看检查。",
+  "ui.status.expired": "凭据已失效。请重新连接账户。",
+  "ui.status.missing": "GitHub 未找到该资源，或该账户无法查看它。",
+  "ui.status.limit": "GitHub 请求已达上限。请稍后再试。",
+  "ui.status.unavailable": "请检查网络连接，稍后再试。",
+  "ui.status.failed": "无法核实响应。请在 GitHub 查看此拉取请求。",
+  "ui.status.listPartial": "可能仅显示部分拉取请求。"
 }

@@ -475,11 +475,12 @@
         "检查项",
         "讨论",
         "checks"
-      ]
+      ],
+      "description": "Read authorized checks and discussion independently. Only use the headSource returned by open-pulls. Check each status and partial before drawing conclusions."
     },
     {
       "id": "post",
-      "name": "Post one review comment",
+      "name": "Post one PR discussion comment",
       "availability": [
         "view",
         "agent"
@@ -498,7 +499,8 @@
         "required": [
           "resource",
           "number",
-          "body"
+          "body",
+          "sha"
         ],
         "properties": {
           "resource": {
@@ -513,6 +515,11 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 1600
+          },
+          "sha": {
+            "type": "string",
+            "minLength": 40,
+            "maxLength": 64
           }
         }
       },
@@ -573,7 +580,8 @@
       "keywords": [
         "comment",
         "发表评论"
-      ]
+      ],
+      "description": "Requires approval for the selected account, repository, PR number, observed head SHA and exact comment."
     }
   ]
 }

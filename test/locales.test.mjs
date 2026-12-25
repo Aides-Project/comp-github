@@ -16,3 +16,16 @@ test('English and Simplified Chinese cover every page and widget',()=>{
     }
   }
 })
+
+test('the two dictionaries cover the host-rendered status vocabulary',()=>{
+  const inspect = load('connector/repository.json').operations.find(op=>op.id==='inspect')
+  const fields = inspect.output.properties
+  for(const language of ['en','zh-Hans']) {
+    const messages=load('locales/'+language+'.json')
+    for (const kind of ['Check','Comment','Checks','Comments']) assert.ok(messages['ui.kind.'+kind])
+    for (const code of [...fields.checksStatus.enum,...fields.commentsStatus.enum,'listPartial']) {
+      if(code!=='ok') assert.ok(messages['ui.status.'+code],language+' '+code)
+    }
+    assert.match(messages['ui.status.patChecks'],/GitHub App/)
+  }
+})

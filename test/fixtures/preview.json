@@ -22,5 +22,32 @@
     ],
     "pages": 1,
     "partial": false
+  },
+  "githubPreview": {
+    "operations": [
+      "open-pulls",
+      "pull-page",
+      "inspect",
+      "comments"
+    ],
+    "inspect": {
+      "items": [
+        {
+          "kind": "Checks",
+          "name": "",
+          "detail": "patChecks"
+        },
+        {
+          "kind": "Comment",
+          "name": "river",
+          "detail": "Ready to discuss"
+        }
+      ],
+      "partial": true,
+      "checksStatus": "patChecks",
+      "commentsStatus": "ok",
+      "checksPages": 0,
+      "commentsPages": 1
+    }
   }
 }

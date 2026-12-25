@@ -46,7 +46,8 @@
       "input": {
         "resource": "$state.resource",
         "number": "$row.number",
-        "body": "$state.body"
+        "body": "$state.body",
+        "sha": "$row.sha"
       }
     }
   ],
@@ -124,7 +125,8 @@
         {
           "type": "input",
           "title": "@l10n:pulls.comment",
-          "id": "body"
+          "id": "body",
+          "required": true
         },
         {
           "type": "button",

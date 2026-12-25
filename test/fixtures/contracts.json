@@ -51,7 +51,8 @@
     "input": {
       "resource": "example/demo",
       "number": 17,
-      "body": "Synthetic reply"
+      "body": "Synthetic reply",
+      "sha": "1111111111111111111111111111111111111111"
     },
     "expect": "deny"
   },
@@ -63,7 +64,8 @@
       "resource": "example/demo",
       "number": 17,
       "body": "Synthetic reply",
-      "owner": "elsewhere"
+      "owner": "elsewhere",
+      "sha": "1111111111111111111111111111111111111111"
     },
     "expect": "deny"
   },
@@ -74,7 +76,8 @@
     "input": {
       "resource": "example/demo",
       "number": 17,
-      "body": "Synthetic reply"
+      "body": "Synthetic reply",
+      "sha": "1111111111111111111111111111111111111111"
     },
     "output": {
       "status": 201,
@@ -93,7 +96,8 @@
     "input": {
       "resource": "example/demo",
       "number": 17,
-      "body": "Synthetic reply"
+      "body": "Synthetic reply",
+      "sha": "1111111111111111111111111111111111111111"
     },
     "output": {
       "status": 202,
@@ -108,7 +112,8 @@
     "input": {
       "resource": "example/demo",
       "number": 17,
-      "body": "Synthetic reply"
+      "body": "Synthetic reply",
+      "sha": "1111111111111111111111111111111111111111"
     },
     "output": {
       "status": 201,
@@ -128,6 +133,182 @@
       "resource": "example/demo",
       "state": "open",
       "limit": 15
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "repository",
+    "operation": "inspect",
+    "caller": "view",
+    "input": {
+      "resource": "example/demo",
+      "number": 17,
+      "sha": "1111111111111111111111111111111111111111",
+      "headSource": "fork"
+    },
+    "expect": "accept",
+    "output": {
+      "items": [
+        {
+          "kind": "Checks",
+          "name": "",
+          "detail": "patChecks"
+        },
+        {
+          "kind": "Comment",
+          "name": "river",
+          "detail": "Ready to discuss"
+        }
+      ],
+      "partial": true,
+      "checksStatus": "patChecks",
+      "commentsStatus": "ok",
+      "checksPages": 0,
+      "commentsPages": 1
+    }
+  },
+  {
+    "connector": "repository",
+    "operation": "inspect",
+    "caller": "agent",
+    "input": {
+      "resource": "example/demo",
+      "number": 17,
+      "sha": "1111111111111111111111111111111111111111"
+    },
+    "expect": "accept",
+    "output": {
+      "items": [
+        {
+          "kind": "Checks",
+          "name": "",
+          "detail": "patChecks"
+        },
+        {
+          "kind": "Comment",
+          "name": "river",
+          "detail": "Ready to discuss"
+        }
+      ],
+      "partial": true,
+      "checksStatus": "patChecks",
+      "commentsStatus": "ok",
+      "checksPages": 0,
+      "commentsPages": 1
+    }
+  },
+  {
+    "connector": "repository",
+    "operation": "inspect",
+    "caller": "view",
+    "input": {
+      "resource": "example/demo",
+      "number": 17,
+      "sha": "1111111111111111111111111111111111111111",
+      "headSource": "fork"
+    },
+    "expect": "deny",
+    "output": {
+      "items": [
+        {
+          "kind": "Checks",
+          "name": "",
+          "detail": "patChecks"
+        },
+        {
+          "kind": "Comment",
+          "name": "river",
+          "detail": "Ready to discuss"
+        }
+      ],
+      "partial": true,
+      "checksStatus": "patChecks",
+      "commentsStatus": "patChecks",
+      "checksPages": 0,
+      "commentsPages": 1
+    }
+  },
+  {
+    "connector": "repository",
+    "operation": "inspect",
+    "caller": "agent",
+    "input": {
+      "resource": "example/demo",
+      "number": 17,
+      "sha": "1111111111111111111111111111111111111111",
+      "headSource": "example/other"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "repository",
+    "operation": "checks",
+    "caller": "script",
+    "input": {
+      "resource": "example/demo",
+      "sha": "1111111111111111111111111111111111111111",
+      "page": 3,
+      "per_page": 10
+    },
+    "expect": "accept"
+  },
+  {
+    "connector": "repository",
+    "operation": "checks",
+    "caller": "agent",
+    "input": {
+      "resource": "example/demo",
+      "sha": "1111111111111111111111111111111111111111",
+      "page": 1,
+      "per_page": 10
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "repository",
+    "operation": "checks",
+    "caller": "script",
+    "input": {
+      "resource": "example/demo",
+      "sha": "1111111111111111111111111111111111111111",
+      "page": 4,
+      "per_page": 10
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "repository",
+    "operation": "comments",
+    "caller": "script",
+    "input": {
+      "resource": "example/demo",
+      "number": 17,
+      "page": 6,
+      "per_page": 20
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "repository",
+    "operation": "post",
+    "caller": "view",
+    "input": {
+      "resource": "example/demo",
+      "number": 17,
+      "body": "Missing revision"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "repository",
+    "operation": "post",
+    "caller": "agent",
+    "input": {
+      "resource": "example/demo",
+      "number": 17,
+      "body": "Spoofed target",
+      "sha": "1111111111111111111111111111111111111111",
+      "repository_id": 7
     },
     "expect": "deny"
   }

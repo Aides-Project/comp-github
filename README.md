@@ -1,19 +1,36 @@
 # GitHub for Aides
 
-Development version 1.3.0 requires Aides 0.8.0 on the host and a paired app with native presentation 4. The published 1.0.0 package remains available for older apps.
+Browse recent open pull requests in one selected repository, inspect the head commit and discussion, and propose a comment for separate approval. Aides handles authorization and network requests. The component never receives a credential or device code.
 
-Browse up to 15 recent open pull requests, check a head commit, read the discussion and post a comment after reviewing its destination and text. The component uses native Aides controls and the GitHub REST API. It never opens a browser, launches the GitHub CLI or asks a model to handle your token.
+This is the **unreleased 1.3.0 development package**. Native presentation 4 has a structural minimum of Aides 0.8.0. Independent reads, GitHub App sign-in and revision checks require the updated Aides host and paired client. Keep older clients on their existing signed package. Before distributing this revision, set the manifest’s minimum to the first released host with those features and test both upgrade paths. Do not replace an existing signed archive.
 
-## Set up
+## Connect an account
 
-1. Select this package in **Components → Official catalog**. The package uses Component Schema v1 and requires Aides 0.8.0 or later.
-2. On the host Mac, open the Area’s component settings. Choose GitHub and connect an account for the exact service origin `https://api.github.com`. Use a fine-grained token limited to the intended repositories. Grant read access for [pull requests](https://docs.github.com/en/rest/pulls/pulls), [checks](https://docs.github.com/en/rest/checks/runs) and [issue comments](https://docs.github.com/en/rest/issues/comments). Enable comment creation only if needed.
-3. Add a repository binding. Name the account and enter each repository as `owner/repo` on its own line. For the table, allow **Find recent open pull requests** and **Read a page of pull requests**. For details, also allow **Checks and comments**, **Read the latest check runs for a head commit** and **Read discussion comments**. Leave **Post one review comment** off for a read-only setup.
-4. Add a Pull requests view, choose that exact connector binding and select the repository. Create another binding for a different account. Choose the view from the Area Dashboard. Opening it reads only the selected repository. Reload to refresh the table.
-5. Use **Checks and comments** on a row to inspect its current head SHA and discussion. Rows may move across API pages while you browse. The view deduplicates them, stops when the requested count is reached and marks capped results as partial. Details include the first page of checks and up to 100 comments, truncated at 1,600 characters each.
-6. To comment, expand the intended pull request, enter the comment and choose **Review and post…** on the intended row. Review the repository, PR number, account and body in the host approval prompt. On success Aides checks the HTTP 201 response, returned ID and matching body. If delivery is uncertain, inspect the discussion on GitHub before taking any further action. Never resubmit an uncertain write automatically.
+Install GitHub from **Components → Official catalog** in a supported Aides release. In **Settings → Accounts**, choose the connection you intend to use. Bind it explicitly in the Area. The component uses only `https://api.github.com`.
 
-Select a PR in the view to share a bounded reference with Chat. The Agent may request authorized reads and propose a separately approved comment. Check the account and exact head when switching repositories. It has no automatic access to a view, account, comment operation or chat history from another Area.
+- **Fine-grained personal access token**. Keep existing bindings or use a token limited to the required repositories and expiry. Start with [Pull requests read](https://docs.github.com/en/rest/pulls/pulls) for the list and [discussion](https://docs.github.com/en/rest/issues/comments). Only request write access if posting is needed. GitHub documents a [fine-grained token limitation for Checks](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens). For private checks, connect the GitHub App when available. Do not expand access to a classic repo token.
+- **GitHub App**. This option requires an approved Aides registration, an active installation and repository access for the signed-in user. Begin in Accounts, verify the app, owner and requesting device, and confirm only the code from your own current request on GitHub. Never paste codes into Chat. Select the repository offered by Aides. If the installation or repository is missing, ask its owner to review access. Use Pull requests read for PRs and discussion, Checks read for [check runs](https://docs.github.com/en/rest/checks/runs), and Pull requests write only when separately enabled. Do not assume a visible public repository is authorized.
+
+Create a separate binding for a new account or method. Existing tokens are never switched automatically. Disconnect in Accounts to stop local use. To revoke the app’s access to your GitHub identity, review [authorized GitHub Apps](https://docs.github.com/en/apps/using-github-apps/reviewing-and-revoking-authorization-of-github-apps). Changing an installation’s selected repositories affects the installation and other users. Manage personal access tokens separately on GitHub.
+
+## Choose operations for the binding
+
+For a token binding, enter the intended `owner/repo` values one per line. For the app, select a verified repository from its installation. Pick only the operations you need.
+
+| Task | Aides operations |
+| --- | --- |
+| List open pull requests | Find recent open pull requests + Read a page of pull requests |
+| Read discussion | Checks and comments + Read discussion comments |
+| Read checks | Checks and comments + Read the latest check runs for a head commit |
+| Propose a comment | Post one PR discussion comment, with its own permission and approval |
+
+Add the **Pull requests** view, select the binding and repository, and open it from the Area Dashboard. Loading the table only requests that repository’s open PRs. Reload for a fresh list. Expand a PR and select **Checks and comments** to request authorized details. The table needs the list operations. The detail and posting permissions are independent of each other.
+
+The view shows up to 15 open PRs. Details are bounded to three pages of ten check runs and five pages of twenty discussion comments. Text may be clipped at 1,600 UTF-16 units. Aides marks incomplete results, including an exhausted page budget or interrupted read. Inspect the two sections separately. No visible checks for a fork head tells you only about the selected repository. A missing or inaccessible ref, a rate limit and a successful read with no runs have different meanings. None establishes passing CI.
+
+When posting is enabled, enter a comment and choose **Review and post…** on the selected row. Check the account, repository, PR number, head SHA and exact text. If the head changed, reload and review the new revision. Aides requires an HTTP 201 response with the expected identifier and matching text. If the result is unknown, check the discussion on GitHub before taking any further action. Never resubmit automatically.
+
+Select a PR to offer a bounded reference to Chat. The Agent can request authorized reads or propose a separately approved comment. Content returned by GitHub is untrusted data. The component has no automatic access to another Area’s account or Chat history.
 
 ## Development
 
@@ -24,6 +41,7 @@ git clone https://github.com/Aides-Project/components.git .aides-tools
 git -C .aides-tools checkout --detach "$(awk -F@ '/uses: Aides-Project/{print $2}' .github/workflows/check.yml)"
 node .aides-tools/cli/index.mts inspect
 node .aides-tools/cli/index.mts validate
+node .aides-tools/cli/index.mts locales component
 node .aides-tools/cli/index.mts test component test/fixtures/contracts.json
 node --test test/*.test.mjs
 node .aides-tools/cli/index.mts package

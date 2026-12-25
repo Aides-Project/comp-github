@@ -107,7 +107,7 @@ test('the single write needs user intent and an independently checked receipt', 
   assert.equal(post.verification.equals['data.body'],'body')
   assert.equal(post.verification.id,'data.id')
   assert.deepEqual(view.actions.find(action=>action.operation==='post').input,
-                   {resource:'$state.resource',number:'$row.number',body:'$state.body'})
+                   {resource:'$state.resource',number:'$row.number',body:'$state.body',sha:'$row.sha'})
 })
 
 test('Comment form is scoped to one expanded PR',()=>{
@@ -206,4 +206,17 @@ test('bounded details, duplicate pages and long UTF-16 values are marked incompl
   const comments=out.items.filter(item=>item.kind==='Comment')
   assert.equal(comments.length,20)
   assert.equal(comments[0].detail,'x'.repeat(1599))
+})
+
+test('read-only preview keeps the discussion and never grants a write',()=>{
+  const {operations,inspect}=example.githubPreview
+  assert.ok(operations.includes('inspect') && operations.includes('comments'))
+  assert.ok(!operations.includes('post') && !operations.includes('checks'))
+  assert.equal(inspect.checksStatus,'patChecks')
+  assert.equal(inspect.commentsStatus,'ok')
+  const list=view.layout.find(node=>node.type==='list')
+  assert.ok(!list.reference.includes('headSource'))
+  assert.equal(view.actions.find(item=>item.operation==='inspect').input.headSource,'$row.headSource')
+  assert.ok(op('post').input.required.includes('sha'))
+  assert.deepEqual(op('post').execution.body,['body'])
 })

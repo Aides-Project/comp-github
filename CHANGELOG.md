@@ -2,7 +2,10 @@
 
 ## 1.3.0 · Unreleased
 
-Use bound resource fields and paginated reads. Add scoped PR references and approved Agent comments. Review new callers on upgrade. No local data migration.
+- Show checks and discussion independently. Preserve authorized results on partial failures and distinguish a fork with no matching runs from unavailable checks.
+- Keep personal access token bindings. Add explicit GitHub App selection on a compatible host. Existing permissions do not transfer to a new connection.
+- Require the selected head SHA in comment proposals. Hide unauthorized posting controls and show English or Simplified Chinese status messages on supported clients.
+- Use bound resource fields and paginated reads. Add scoped PR references and approved Agent comments. Review new callers on upgrade. No local data migration.
 
 ## 1.2.0 · Unreleased
 

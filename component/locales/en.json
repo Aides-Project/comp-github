@@ -25,5 +25,20 @@
   "ui.no_results": "No results",
   "ui.no_visible_entries": "No visible entries",
   "ui.copy": "Copy",
-  "pulls.sha": "Head commit"
+  "pulls.sha": "Head commit",
+  "ui.kind.Check": "Check run",
+  "ui.kind.Comment": "Comment",
+  "ui.kind.Checks": "Checks",
+  "ui.kind.Comments": "Discussion",
+  "ui.status.empty": "No results found.",
+  "ui.status.forkEmpty": "No checks were found in this repository for the fork’s head commit.",
+  "ui.status.partial": "Only part of the results or text is shown.",
+  "ui.status.denied": "Access denied. Check the account and repository permissions.",
+  "ui.status.patChecks": "A fine-grained token has limited access to private checks. Connect the GitHub App to view checks.",
+  "ui.status.expired": "The credential is no longer valid. Reconnect the account.",
+  "ui.status.missing": "GitHub could not find this resource or it is hidden from this account.",
+  "ui.status.limit": "GitHub rate limit reached. Try again later.",
+  "ui.status.unavailable": "Check your connection and try again later.",
+  "ui.status.failed": "Could not verify the response. Check this pull request on GitHub.",
+  "ui.status.listPartial": "Only some pull requests may be shown."
 }
