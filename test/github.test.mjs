@@ -220,3 +220,15 @@ test('read-only preview keeps the discussion and never grants a write',()=>{
   assert.ok(op('post').input.required.includes('sha'))
   assert.deepEqual(op('post').execution.body,['body'])
 })
+
+test('escaped text cannot exhaust the result frame or displace the other section', ()=>{
+  const long='\u0001'.repeat(1600)
+  const out=execute('inspect',selection,(name,{page})=>name==='checks'?
+    {data:{check_runs:[{name:'Build',conclusion:'success'}],total_count:1}}:
+    {items:Array.from({length:20},(_,i)=>({id:i+page*20,body:long}))})
+  assert.equal(out.checksStatus,'ok')
+  assert.equal(out.commentsStatus,'partial')
+  assert.ok(out.items.some(item=>item.detail==='success'))
+  assert.ok(out.items.some(item=>item.detail===long))
+  assert.ok(Buffer.byteLength(JSON.stringify(out)) < 1024*1024)
+})

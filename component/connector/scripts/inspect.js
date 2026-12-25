@@ -7,8 +7,8 @@ function main({resource, number, sha, headSource = 'unknown'}, sdk) {
     throw new Error('Choose a valid pull request')
   }
 
-  const checks = {rows:[], seen:new Set(), pages:0}
-  const comments = {rows:[], seen:new Set(), pages:0}
+  const checks = {rows:[], seen:new Set(), pages:0, bytesLeft:240*1024}
+  const comments = {rows:[], seen:new Set(), pages:0, bytesLeft:720*1024}
   // Never return an exception message, URL or response body as a status.
   // Revocation and invalid requests terminate the invocation at the broker.
   function read(section, operation, args) {
@@ -36,7 +36,20 @@ function main({resource, number, sha, headSource = 'unknown'}, sdk) {
     if (detail.length > 1600 || name.length > 256) section.partial = true
     // Avoid cutting a surrogate pair at the boundary of a displayed value.
     const clip = (text, size) => text.slice(0,size).replace(/[\ud800-\udbff]$/, '')
-    section.rows.push({kind, name:clip(name,256), detail:clip(detail,1600)})
+    const row = {kind, name:clip(name,256), detail:clip(detail,1600)}
+    // The runner and host each cap one JSON frame at 1 MiB. Bound both
+    // sections separately, including escaped controls and Foundation's
+    // escaped slashes, so one section can never crowd out the other.
+    const encoded = JSON.stringify(row)
+    for (let i = 0; i < encoded.length; i++) {
+      const c = encoded.charCodeAt(i)
+      section.bytesLeft -= c === 47 ? 2 : c < 128 ? 1 : c < 2048 ? 2 : 3
+    }
+    if (section.bytesLeft < 0) {
+      section.status = 'partial'
+      return
+    }
+    section.rows.push(row)
   }
 
   function checkPage(page) {
