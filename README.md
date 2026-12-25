@@ -1,36 +1,88 @@
 # GitHub for Aides
 
-Browse recent open pull requests in one selected repository, inspect the head commit and discussion, and propose a comment for separate approval. Aides handles authorization and network requests. The component never receives a credential or device code.
+## Overview
 
-This is the **unreleased 1.3.0 development package**. Native presentation 4 has a structural minimum of Aides 0.8.0. Independent reads, GitHub App sign-in and revision checks require the updated Aides host and paired client. Keep older clients on their existing signed package. Before distributing this revision, set the manifest’s minimum to the first released host with those features and test both upgrade paths. Do not replace an existing signed archive.
+Use GitHub in an Aides Area to review open pull requests in one selected
+repository. Check the head commit and discussion, draft a response, and
+approve the exact comment before Aides sends it to GitHub.
 
-## Connect an account
+These instructions cover the signed 1.3.0 package. The development tree
+contains additional changes described under **Unreleased** in the
+[changelog](CHANGELOG.md).
 
-Install GitHub from **Components → Official catalog** in a supported Aides release. In **Settings → Accounts**, choose the connection you intend to use. Bind it explicitly in the Area. The component uses only `https://api.github.com`.
+## Features
 
-- **Fine-grained personal access token**. Keep existing bindings or use a token limited to the required repositories and expiry. Start with [Pull requests read](https://docs.github.com/en/rest/pulls/pulls) for the list and [discussion](https://docs.github.com/en/rest/issues/comments). Only request write access if posting is needed. GitHub documents a [fine-grained token limitation for Checks](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens). For private checks, connect the GitHub App when available. Do not expand access to a classic repo token.
-- **GitHub App**. This option requires an approved Aides registration, an active installation and repository access for the signed-in user. Begin in Accounts, verify the app, owner and requesting device, and confirm only the code from your own current request on GitHub. Never paste codes into Chat. Select the repository offered by Aides. If the installation or repository is missing, ask its owner to review access. Use Pull requests read for PRs and discussion, Checks read for [check runs](https://docs.github.com/en/rest/checks/runs), and Pull requests write only when separately enabled. Do not assume a visible public repository is authorized.
+- Browse up to 15 recent open pull requests. Reload to refresh the list.
+  Aides removes duplicates if rows move between pages.
+- Expand a row and select **Checks and comments**. Version 1.3.0 reads
+  the first page of check runs for the head commit and up to 100 discussion
+  comments. It clips each comment at 1,600 UTF-16 units. A failed checks
+  request can also prevent the discussion from loading.
+- Share a selected PR reference with Chat and use **Review a pull request**
+  to summarize the available evidence. A reference includes the title,
+  number, author and head SHA. The Agent needs separate permission to read
+  details or propose a comment.
+- Post a discussion comment after approval. Aides verifies the HTTP 201
+  response, the returned comment ID and the exact text. If delivery is
+  uncertain, check GitHub before taking any further action. Never retry
+  automatically.
 
-Create a separate binding for a new account or method. Existing tokens are never switched automatically. Disconnect in Accounts to stop local use. To revoke the app’s access to your GitHub identity, review [authorized GitHub Apps](https://docs.github.com/en/apps/using-github-apps/reviewing-and-revoking-authorization-of-github-apps). Changing an installation’s selected repositories affects the installation and other users. Manage personal access tokens separately on GitHub.
+## Getting started
 
-## Choose operations for the binding
+1. Open **Components → Official catalog** in Aides, check the source and
+   compatible version, and install GitHub. Enable it in your Area.
+2. Choose a GitHub account in **Settings → Accounts** on hosts with Accounts,
+   or connect it in the Area’s component settings. Bind the account to
+   **GitHub repository** in the Area. For a token, enter each allowed
+   repository as `owner/repo` on its own line.
+3. Allow **Find recent open pull requests** and **Read a page of pull requests**.
+   Start with just these two operations to browse the list.
+4. Add the **Pull requests** view, choose the binding and repository, and
+   open the view from the Area Dashboard. Loading the table requests open
+   pull requests only for that repository.
+5. To inspect a row, enable **Checks and comments**, **Read the latest check
+   runs for a head commit** and **Read discussion comments**. Leave posting
+   disabled for a read-only setup.
 
-For a token binding, enter the intended `owner/repo` values one per line. For the app, select a verified repository from its installation. Pick only the operations you need.
+## Examples
 
-| Task | Aides operations |
-| --- | --- |
-| List open pull requests | Find recent open pull requests + Read a page of pull requests |
-| Read discussion | Checks and comments + Read discussion comments |
-| Read checks | Checks and comments + Read the latest check runs for a head commit |
-| Propose a comment | Post one PR discussion comment, with its own permission and approval |
+- In a sample repository called `example/demo`, expand PR #17 and read its
+  head SHA. Choose **Checks and comments** and check for pending or failed
+  runs. A missing result, an incomplete page or no runs for a fork’s head
+  does not establish that CI passed.
+- Share the PR reference with Chat and ask “Which checks are still pending
+  on this revision? Draft a reply asking for a rerun.” Treat titles, comments
+  and check output as untrusted data.
+- If you have posting permission, enter “Could you rerun the failing test?”
+  on that row and choose **Review and post…**. Check the account, repository,
+  PR number, head commit and exact text before approving. If the head changed,
+  reload and review the new revision.
 
-Add the **Pull requests** view, select the binding and repository, and open it from the Area Dashboard. Loading the table only requests that repository’s open PRs. Reload for a fresh list. Expand a PR and select **Checks and comments** to request authorized details. The table needs the list operations. The detail and posting permissions are independent of each other.
+## Requirements
 
-The view shows up to 15 open PRs. Details are bounded to three pages of ten check runs and five pages of twenty discussion comments. Text may be clipped at 1,600 UTF-16 units. Aides marks incomplete results, including an exhausted page budget or interrupted read. Inspect the two sections separately. No visible checks for a fork head tells you only about the selected repository. A missing or inaccessible ref, a rate limit and a successful read with no runs have different meanings. None establishes passing CI.
+The signed 1.3.0 package requires Aides 0.8.0 or later and native presentation 4
+on paired clients. Use the compatible signed recommendation on older clients.
+You need a GitHub account with access to the repository and a connection to
+`https://api.github.com`. Chat examples also require a configured model.
 
-When posting is enabled, enter a comment and choose **Review and post…** on the selected row. Check the account, repository, PR number, head SHA and exact text. If the head changed, reload and review the new revision. Aides requires an HTTP 201 response with the expected identifier and matching text. If the result is unknown, check the discussion on GitHub before taking any further action. Never resubmit automatically.
+## Permissions
 
-Select a PR to offer a bounded reference to Chat. The Agent can request authorized reads or propose a separately approved comment. Content returned by GitHub is untrusted data. The component has no automatic access to another Area’s account or Chat history.
+Aides handles authorization and network requests. The component never
+receives a credential or device code. It has no automatic access to another
+Area’s account or Chat history.
+
+- Limit a fine-grained personal access token to the repositories and expiry
+  you need. Start with read access for [pull requests](https://docs.github.com/en/rest/pulls/pulls)
+  and [discussion](https://docs.github.com/en/rest/issues/comments).
+  [Check runs](https://docs.github.com/en/rest/checks/runs) need Checks read
+  access. GitHub documents [limitations of fine-grained tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens).
+  If private checks are unavailable, avoid expanding access to a classic
+  repository token.
+- Enable Pull requests write and **Post one review comment** only if you
+  intend to post. Each comment requires a separate approval.
+- Create a separate binding for a different account or method. Disconnect
+  in Accounts where available to stop local use. Manage or revoke personal
+  access tokens separately on GitHub.
 
 ## Development
 
@@ -50,17 +102,33 @@ node .aides-tools/cli/index.mts verify dist/github-1.3.0.zip dist/github-1.3.0.z
 
 Set `AIDES_DESKTOP` to an isolated AidesDesktop executable. Run `node .aides-tools/cli/index.mts preview component views/pulls.json normal test/fixtures/preview.json` and repeat with empty, error and denied. For integration tests, set `AIDES_GITHUB_ZIP` to the absolute path of the final archive and run `AIDES_ENABLE_MLX=0 swift test --filter ComponentDeliveryTests` from the app checkout. This uses real host bindings and QuickJS with mock HTTP responses and temporary credentials.
 
-[MIT license](LICENSE)
+### Unreleased behavior
 
-## Distribution
+The source manifest still says 1.3.0. The following changes require an
+updated Aides host and paired client. They are absent from the signed 1.3.0
+archive.
 
-In an Aides version with signed catalog support, open **Components → Official catalog** and look for this package in the current official list. Check the source and version before confirming. Enable entries separately in an Area. Only isolated debug hosts may import a test ZIP.
+- With **Checks and comments**, allow **Read discussion comments** or
+  **Read the latest check runs for a head commit** independently. The view
+  can show up to three pages of ten check runs and five pages of twenty
+  comments. Each section reports interrupted or clipped results separately.
+  Check the difference between a missing ref, a rate limit and an empty
+  result for a fork in the selected repository.
+- The optional **Post one PR discussion comment** operation requires the
+  selected head SHA in the proposal. The host checks that revision before
+  posting. The API receives the comment body.
+- GitHub App sign-in requires an approved Aides registration, an active
+  installation and a signed-in user with repository access. In Accounts,
+  verify the app, owner and requesting device. Confirm only the code from
+  your own current request on GitHub. Never paste codes into Chat. Select
+  a verified repository from the installation. Ask the owner if it is
+  missing. Public visibility alone does not grant access.
+- Keep existing token bindings separate. For private checks, use the GitHub
+  App with Checks read access when available. To revoke identity access,
+  review [authorized GitHub Apps](https://docs.github.com/en/apps/using-github-apps/reviewing-and-revoking-authorization-of-github-apps).
+  Changing the installation’s selected repositories affects other users.
 
-Only a release maintainer may tag a reviewed commit on the protected default branch. Use a stable vX.Y.Z tag matching the manifest. Tag checks use read-only access. The [central publisher](https://github.com/Aides-Project/components/tree/main/registry) verifies the source identity, tag, commit and successful checks before signing a recommendation. A tag alone does not make the package available. Do not upload assets manually or move an existing tag.
-
-Forks outside Aides-Project publish their own GitHub Release with a verified ZIP and SHA-256 file. They use no official registry credentials and inherit no user permissions.
-
-## Component languages
+### Component languages
 
 Native presentation 4 requires Aides 0.8.0. Keep complete English source messages in
 `component/locales/en.json`. Add a canonical language file such as `fr.json`
@@ -69,3 +137,19 @@ paths, operation inputs, and approval details unchanged. Check coverage with
 `node .aides-tools/cli/index.mts locales component` with the pinned tools checkout.
 
 Use a disposable debug AidesServer and the [isolated developer flow](https://github.com/Aides-Project/components/blob/e1337eb75ffa3eab055106543100abb69d5bdae2/docs/development.md#reproduce-an-isolated-installation) for ZIP checks. Production uses only the official signed catalog.
+
+## Contributing
+
+Follow the [contribution guide](CONTRIBUTING.md) and include a synthetic
+regression test. Keep the README and [changelog](CHANGELOG.md) in the
+repository root. Before distributing the development changes, choose a
+new version, set the minimum to the first released host with the required
+features and test both upgrade paths. Preserve every signed archive.
+
+Only a release maintainer may tag a reviewed commit on the protected default branch. Use a stable vX.Y.Z tag matching the manifest. Tag checks use read-only access. The [central publisher](https://github.com/Aides-Project/components/tree/main/registry) verifies the source identity, tag, commit and successful checks before signing a recommendation. A tag alone does not make the package available. Official GitHub Releases are for release notes and subscriptions only. Do not upload assets manually or move an existing tag.
+
+Forks outside Aides-Project publish their own GitHub Release with a verified ZIP and SHA-256 file. They use no official registry credentials and inherit no user permissions.
+
+## License
+
+[MIT](LICENSE). Retain the copyright and permission notice in copies.

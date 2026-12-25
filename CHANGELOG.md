@@ -1,22 +1,67 @@
 # Changelog
 
-## 1.3.0 · Unreleased
+## Unreleased
 
-- Show checks and discussion independently. Preserve authorized results on partial failures and distinguish a fork with no matching runs from unavailable checks.
-- Keep personal access token bindings. Add explicit GitHub App selection on a compatible host. Existing permissions do not transfer to a new connection.
-- Require the selected head SHA in comment proposals. Hide unauthorized posting controls and show English or Simplified Chinese status messages on supported clients.
-- Use bound resource fields and paginated reads. Add scoped PR references and approved Agent comments. Review new callers on upgrade. No local data migration.
+### Added
 
-## 1.2.0 · Unreleased
+- Select a repository from a GitHub App installation on a compatible host.
+  Existing personal access token bindings stay in place. Permissions do
+  not transfer to a new connection.
+- Read up to three pages of checks. See separate status messages for checks
+  and discussion in English or Simplified Chinese.
 
-Use shared English and Simplified Chinese messages with native presentation 3. Requires Aides 0.7.0. Existing data and permissions are unchanged.
+### Fixed
 
-## 1.1.0 · Unreleased
+- Keep authorized results visible when the other read fails or a later page
+  is unavailable. Reserve space for both sections even with long escaped text.
+- Distinguish a successful read with no checks for a fork’s head from
+  unavailable checks. Mark incomplete PR lists and clipped results.
 
-- Select a pull request before composing a comment and keep checks, destination and approval together.
-- Require Aides 0.6.0 and a paired client with native presentation 2. Existing data keeps its format.
+### Security
+
+- Require the selected head SHA in comment proposals and hide posting
+  controls when the operation is unavailable.
+
+## 1.3.0
+
+### Added
+
+- Share a selected pull request reference with Chat and let the Agent propose
+  a discussion comment for separate approval.
+
+### Changed
+
+- Use the bound repository owner and name for GitHub requests and declare
+  pagination for reads.
+
+### Upgrade
+
+- Review which operations the view and Agent can call. No local data
+  migration is needed.
+
+## 1.2.0
+
+### Changed
+
+- This development milestone introduced shared English and Simplified
+  Chinese messages with native presentation 3 on Aides 0.7.0. Existing data
+  and permissions stayed unchanged.
+
+## 1.1.0
+
+### Changed
+
+- This development milestone moved the comment form into the selected
+  pull request so checks, destination and approval stay together.
+
+### Upgrade
+
+- The view required Aides 0.6.0 and a paired client with native presentation 2.
+  Existing data kept its format.
 
 ## 1.0.0
+
+### Added
 
 - Bind a repository to an account and read open pull requests with bounded pagination.
 - Inspect checks and discussion with one approved read-only action.
