@@ -19,9 +19,13 @@ function main(input, sdk) {
       }
       if (row.state !== state || seen.has(number)) continue
       seen.add(number)
+      const head = row.head.repo?.id, base = row.base?.repo?.id
+      const headSource = Number.isSafeInteger(head) && Number.isSafeInteger(base) && head > 0 && base > 0
+        ? head === base ? 'same' : 'fork'
+        : 'unknown'
       items.push({id:resource+"#"+number, number, title:row.title.slice(0,256), author:row.user?.login || 'unknown',
-                  sha, state, updated:row.updated_at})
-      if (items.length === limit) return {items, pages:page, partial:false}
+                  sha, headSource, state, updated:row.updated_at})
+      if (items.length === limit) return {items, pages:page, partial:rows.length === per_page || row !== rows[rows.length-1]}
     }
     if (rows.length < per_page) return {items, pages:page, partial:false}
   }

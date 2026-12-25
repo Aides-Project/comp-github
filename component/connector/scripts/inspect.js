@@ -1,25 +1,99 @@
-// The user selects a concrete pull request. Pass its number and head unchanged
-// to the two independently authorized reads. Returned text is display data only.
-function main({resource, number, sha}, sdk) {
+// Read only the selected repository. A fork head never grants access to
+// another repository. Only the broker can decide whether to dispatch a read.
+function main({resource, number, sha, headSource = 'unknown'}, sdk) {
   if (!resource || !Number.isSafeInteger(number) || number < 1 ||
-      typeof sha !== 'string' || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(sha)) {
+      typeof sha !== 'string' || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(sha) ||
+      !['same', 'fork', 'unknown'].includes(headSource)) {
     throw new Error('Choose a valid pull request')
   }
-  const checks = sdk.operations.read('checks', {resource, sha}).data
-  if (!Array.isArray(checks.check_runs)) throw new Error('Invalid checks')
-  const items = checks.check_runs.map(run => ({
-    kind:'Check', name:run.name, detail:run.conclusion || run.status
-  }))
-  let incomplete = checks.check_runs.length < checks.total_count
-  for (let page = 1; page <= 5; page++) {
-    const batch = sdk.operations.read('comments', {resource, number, page, per_page:20}).items
-    if (!Array.isArray(batch) || batch.length > 20) throw new Error('Invalid comments')
-    for (const comment of batch) {
-      if (typeof comment.body !== 'string') throw new Error('Invalid comment')
-      if (comment.body.length > 1600) incomplete = true
-      items.push({kind:'Comment', name:comment.user?.login || 'unknown', detail:comment.body.slice(0,1600)})
+
+  const checks = {rows:[], seen:new Set(), pages:0}
+  const comments = {rows:[], seen:new Set(), pages:0}
+  // Never return an exception message, URL or response body as a status.
+  // Revocation and invalid requests terminate the invocation at the broker.
+  function read(section, operation, args) {
+    try {
+      return sdk.operations.read(operation, args)
+    } catch (error) {
+      const code = error?.code
+      section.status = ['denied','expired','missing','limit','unavailable'].includes(code) ||
+        (operation === 'checks' && code === 'patChecks') ? code : 'failed'
     }
-    if (batch.length < 20) return {items, partial:incomplete}
   }
-  return {items, partial:true}
+
+  function add(section, item, kind, name, detail) {
+    if (typeof name !== 'string' || typeof detail !== 'string') {
+      section.status = 'failed'
+      return
+    }
+    if (Number.isSafeInteger(item.id)) {
+      if (section.seen.has(item.id)) {
+        section.partial = true
+        return
+      }
+      section.seen.add(item.id)
+    }
+    if (detail.length > 1600 || name.length > 256) section.partial = true
+    // Avoid cutting a surrogate pair at the boundary of a displayed value.
+    const clip = (text, size) => text.slice(0,size).replace(/[\ud800-\udbff]$/, '')
+    section.rows.push({kind, name:clip(name,256), detail:clip(detail,1600)})
+  }
+
+  function checkPage(page) {
+    const data = read(checks, 'checks', {resource, sha, page, per_page:10})?.data
+    if (checks.status) return
+    if (!Array.isArray(data?.check_runs) || data.check_runs.length > 10 ||
+        !Number.isSafeInteger(data.total_count) || data.total_count < data.check_runs.length) {
+      checks.status = 'failed'
+      return
+    }
+    if (checks.pages && checks.total !== data.total_count) checks.partial = true
+    checks.total = data.total_count
+    for (const run of data.check_runs) {
+      if (run?.head_sha != null && run.head_sha !== sha) {
+        checks.status = 'failed'
+        return
+      }
+      add(checks, run, 'Check', run?.name, run?.conclusion || run?.status)
+      if (checks.status) return
+    }
+    checks.pages++
+    if (data.check_runs.length < 10 || page === 3 || checks.rows.length >= checks.total) {
+      if (checks.partial || checks.rows.length !== checks.total) checks.status = 'partial'
+      else if (checks.total === 0) checks.status = headSource === 'fork' ? 'forkEmpty' : 'empty'
+      else checks.status = 'ok'
+    }
+  }
+
+  function commentPage(page) {
+    const batch = read(comments, 'comments', {resource, number, page, per_page:20})?.items
+    if (comments.status) return
+    if (!Array.isArray(batch) || batch.length > 20) {
+      comments.status = 'failed'
+      return
+    }
+    for (const comment of batch) {
+      add(comments, comment, 'Comment', comment?.user?.login || 'unknown', comment?.body)
+      if (comments.status) return
+    }
+    comments.pages++
+    if (batch.length < 20) {
+      comments.status = comments.partial ? 'partial' : comments.rows.length ? 'ok' : 'empty'
+    } else if (page === 5) comments.status = 'partial'
+  }
+
+  // Get both first pages before either continuation. At most eight reads.
+  for (let page = 1; page <= 5; page++) {
+    if (!checks.status) checkPage(page)
+    if (!comments.status) commentPage(page)
+  }
+  const items = []
+  let partial = false
+  for (const [kind, section] of [['Checks',checks],['Comments',comments]]) {
+    if (section.status !== 'ok') items.push({kind, name:'', detail:section.status})
+    if (!['ok','empty','forkEmpty'].includes(section.status)) partial = true
+    items.push(...section.rows)
+  }
+  return {items, partial, checksStatus:checks.status, commentsStatus:comments.status,
+          checksPages:checks.pages, commentsPages:comments.pages}
 }

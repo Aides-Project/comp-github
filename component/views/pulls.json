@@ -35,7 +35,8 @@
       "input": {
         "resource": "$state.resource",
         "number": "$row.number",
-        "sha": "$row.sha"
+        "sha": "$row.sha",
+        "headSource": "$row.headSource"
       }
     },
     {

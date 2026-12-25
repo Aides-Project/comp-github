@@ -197,7 +197,9 @@
         "additionalProperties": false,
         "required": [
           "resource",
-          "sha"
+          "sha",
+          "page",
+          "per_page"
         ],
         "properties": {
           "resource": {
@@ -208,6 +210,16 @@
             "type": "string",
             "minLength": 40,
             "maxLength": 64
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
           }
         }
       },
@@ -227,7 +239,8 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                }
+                },
+                "maxItems": 10
               }
             }
           }
@@ -246,7 +259,15 @@
           "404": "denied",
           "429": "limit",
           "503": "unavailable"
-        }
+        },
+        "query": [
+          "page",
+          "per_page"
+        ],
+        "pagination": [
+          "page",
+          "per_page"
+        ]
       }
     },
     {
@@ -368,6 +389,14 @@
             "type": "string",
             "minLength": 40,
             "maxLength": 64
+          },
+          "headSource": {
+            "type": "string",
+            "enum": [
+              "same",
+              "fork",
+              "unknown"
+            ]
           }
         }
       },
@@ -375,17 +404,62 @@
         "type": "object",
         "required": [
           "items",
-          "partial"
+          "partial",
+          "checksStatus",
+          "commentsStatus",
+          "checksPages",
+          "commentsPages"
         ],
         "properties": {
           "items": {
             "type": "array",
             "items": {
               "type": "object"
-            }
+            },
+            "maxItems": 132
           },
           "partial": {
             "type": "boolean"
+          },
+          "checksStatus": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "empty",
+              "partial",
+              "denied",
+              "expired",
+              "missing",
+              "limit",
+              "unavailable",
+              "failed",
+              "forkEmpty",
+              "patChecks"
+            ]
+          },
+          "commentsStatus": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "empty",
+              "partial",
+              "denied",
+              "expired",
+              "missing",
+              "limit",
+              "unavailable",
+              "failed"
+            ]
+          },
+          "checksPages": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "commentsPages": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
           }
         }
       },
