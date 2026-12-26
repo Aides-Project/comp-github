@@ -164,7 +164,11 @@
       "checksStatus": "patChecks",
       "commentsStatus": "ok",
       "checksPages": 0,
-      "commentsPages": 1
+      "commentsPages": 1,
+      "repository": "example/demo",
+      "number": 17,
+      "sha": "1111111111111111111111111111111111111111",
+      "runs": []
     }
   },
   {
@@ -194,7 +198,11 @@
       "checksStatus": "patChecks",
       "commentsStatus": "ok",
       "checksPages": 0,
-      "commentsPages": 1
+      "commentsPages": 1,
+      "repository": "example/demo",
+      "number": 17,
+      "sha": "1111111111111111111111111111111111111111",
+      "runs": []
     }
   },
   {
@@ -225,7 +233,11 @@
       "checksStatus": "patChecks",
       "commentsStatus": "patChecks",
       "checksPages": 0,
-      "commentsPages": 1
+      "commentsPages": 1,
+      "repository": "example/demo",
+      "number": 17,
+      "sha": "1111111111111111111111111111111111111111",
+      "runs": []
     }
   },
   {

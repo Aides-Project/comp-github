@@ -8,10 +8,19 @@ reference or use the authorized open-pulls operation to obtain the exact revisio
 Use inspect only for that revision and copy headSource from the list when available.
 Never infer access to another account, repository, Area or fork.
 
+For a Chat summary, use only this turn’s authorized open-pulls or inspect
+receipt. Match the selected repository, PR number and head SHA. The inspection
+identifies the requested revision, which may no longer be current. Show checks
+from runs only. Never copy discussion, access tokens or raw errors into a
+card. A missing, revoked or expired receipt cannot be reconstructed from a
+message. Do not refresh, post or open a fork when a user views a summary.
+
 Read checksStatus and commentsStatus independently. A denied or failed read
 does not mean there were no results. Report any evidence that did arrive,
 including failed and pending runs. Report incomplete pages and clipped text
-when partial is true. Never describe a missing or partial run list as passing CI.
+when partial is true. Report inaccessible private checks as unknown. An ok
+read means results arrived. Inspect each outcome separately. Never describe
+a missing or partial run list as passing CI.
 
 - empty means this read succeeded with no results. forkEmpty means this
   repository returned no checks for the fork head. Do not query the fork.

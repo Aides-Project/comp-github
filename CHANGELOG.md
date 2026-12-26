@@ -1,9 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.4.0
 
 ### Added
 
+- Review the selected repository, pull request number and head commit in
+  Chat. See available check runs and their outcomes separately from the
+  discussion. Private checks appear as unknown when access is unavailable.
 - Select a repository from a GitHub App installation on a compatible host.
   Existing personal access token bindings stay in place. Permissions do
   not transfer to a new connection.
@@ -21,6 +24,11 @@
 
 - Require the selected head SHA in comment proposals and hide posting
   controls when the operation is unavailable.
+
+### Upgrade
+
+- Requires Aides 0.8.3 with Chat summary support. Existing grants remain
+  separate. Showing a summary never posts a comment or requests new data.
 
 ## 1.3.0
 

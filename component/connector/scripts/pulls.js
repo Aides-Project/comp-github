@@ -2,10 +2,12 @@
 // collection changed between requests. Never follow a URL returned by a row.
 function main(input, sdk) {
   const {resource, state, limit} = input
-  if (!resource || state !== 'open' || !Number.isInteger(limit) || limit < 1 || limit > 30) {
+  if (typeof resource !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}\/(?!\.{1,2}$)[A-Za-z0-9_.-]{1,100}$/.test(resource) ||
+      state !== 'open' || !Number.isInteger(limit) || limit < 1 || limit > 30) {
     throw new Error('Invalid pull request options')
   }
   const items = [], seen = new Set()
+  let clipped = false
   const per_page = Math.min(10, limit)
   for (let page = 1; page <= 8; page++) {
     const response = sdk.operations.read('pull-page', {resource, state, page, per_page})
@@ -23,11 +25,13 @@ function main(input, sdk) {
       const headSource = Number.isSafeInteger(head) && Number.isSafeInteger(base) && head > 0 && base > 0
         ? head === base ? 'same' : 'fork'
         : 'unknown'
-      items.push({id:resource+"#"+number, number, title:row.title.slice(0,256), author:row.user?.login || 'unknown',
+      if (row.title.length > 256) clipped = true
+      const title = row.title.slice(0,256).replace(/[\ud800-\udbff]$/, '')
+      items.push({id:resource+"#"+number, repository:resource, number, title, author:row.user?.login || 'unknown',
                   sha, headSource, state, updated:row.updated_at})
-      if (items.length === limit) return {items, pages:page, partial:rows.length === per_page || row !== rows[rows.length-1]}
+      if (items.length === limit) return {items, pages:page, partial:clipped || rows.length === per_page || row !== rows[rows.length-1]}
     }
-    if (rows.length < per_page) return {items, pages:page, partial:false}
+    if (rows.length < per_page) return {items, pages:page, partial:clipped}
   }
   return {items, pages:8, partial:true}
 }

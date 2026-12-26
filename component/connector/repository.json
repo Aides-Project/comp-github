@@ -154,7 +154,56 @@
             "type": "array",
             "maxItems": 30,
             "items": {
-              "type": "object"
+              "type": "object",
+              "required": [
+                "repository",
+                "number",
+                "sha",
+                "title"
+              ],
+              "properties": {
+                "repository": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 201
+                },
+                "number": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "sha": {
+                  "type": "string",
+                  "minLength": 40,
+                  "maxLength": 64
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "id": {
+                  "type": "string"
+                },
+                "author": {
+                  "type": "string"
+                },
+                "updated": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "open"
+                  ]
+                },
+                "headSource": {
+                  "type": "string",
+                  "enum": [
+                    "same",
+                    "fork",
+                    "unknown"
+                  ]
+                }
+              }
             }
           },
           "pages": {
@@ -408,7 +457,11 @@
           "checksStatus",
           "commentsStatus",
           "checksPages",
-          "commentsPages"
+          "commentsPages",
+          "repository",
+          "number",
+          "sha",
+          "runs"
         ],
         "properties": {
           "items": {
@@ -460,6 +513,59 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 5
+          },
+          "repository": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 201
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha": {
+            "type": "string",
+            "minLength": 40,
+            "maxLength": 64
+          },
+          "runs": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "checkName",
+                "outcome"
+              ],
+              "properties": {
+                "checkName": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "outcome": {
+                  "type": "string",
+                  "enum": [
+                    "success",
+                    "failure",
+                    "skipped",
+                    "neutral",
+                    "action_required",
+                    "cancelled",
+                    "timed_out",
+                    "stale",
+                    "startup_failure",
+                    "queued",
+                    "in_progress",
+                    "requested",
+                    "waiting",
+                    "pending",
+                    "completed",
+                    "unknown"
+                  ]
+                }
+              }
+            }
           }
         }
       },

@@ -159,5 +159,33 @@
   "emptyState": "@l10n:pulls.empty",
   "errorState": "@l10n:pulls.error",
   "accessibility": "@l10n:pulls.accessibility",
-  "presentationVersion": 4
+  "presentationVersion": 4,
+  "chat": [
+    {
+      "mode": "summary",
+      "connector": "repository",
+      "operation": "open-pulls",
+      "layout": "list",
+      "fields": [
+        "items.title",
+        "items.repository",
+        "items.number",
+        "items.sha"
+      ]
+    },
+    {
+      "mode": "summary",
+      "connector": "repository",
+      "operation": "inspect",
+      "layout": "list",
+      "fields": [
+        "repository",
+        "number",
+        "sha",
+        "checksStatus",
+        "runs.checkName",
+        "runs.outcome"
+      ]
+    }
+  ]
 }

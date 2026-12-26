@@ -7,7 +7,7 @@ repository. Check the head commit and discussion, draft a response, and
 approve the exact comment before Aides sends it to GitHub.
 
 These instructions cover the signed 1.3.0 package. The development tree
-contains additional changes described under **Unreleased** in the
+contains additional changes described under **1.4.0** in the
 [changelog](CHANGELOG.md).
 
 ## Features
@@ -88,6 +88,11 @@ Area’s account or Chat history.
 
 Read [AGENTS.md](AGENTS.md) and use Node.js 24.12 or later. The tests use synthetic inputs and a simulated SDK. They do not access GitHub.
 
+The shared workflows still reference the tools for the signed package.
+Use a reviewed checkout of the components tools with Chat summary support
+for 1.4.0. Until that revision is published and both pins are updated,
+substitute that checkout for the first two commands below.
+
 ```sh
 git clone https://github.com/Aides-Project/components.git .aides-tools
 git -C .aides-tools checkout --detach "$(awk -F@ '/uses: Aides-Project/{print $2}' .github/workflows/check.yml)"
@@ -95,19 +100,29 @@ node .aides-tools/cli/index.mts inspect
 node .aides-tools/cli/index.mts validate
 node .aides-tools/cli/index.mts locales component
 node .aides-tools/cli/index.mts test component test/fixtures/contracts.json
+node .aides-tools/cli/index.mts test component test/fixtures/contracts-chat.json
 node --test test/*.test.mjs
 node .aides-tools/cli/index.mts package
-node .aides-tools/cli/index.mts verify dist/github-1.3.0.zip dist/github-1.3.0.zip.sha256
+node .aides-tools/cli/index.mts verify dist/github-1.4.0.zip dist/github-1.4.0.zip.sha256
 ```
 
 Set `AIDES_DESKTOP` to an isolated AidesDesktop executable. Run `node .aides-tools/cli/index.mts preview component views/pulls.json normal test/fixtures/preview.json` and repeat with empty, error and denied. For integration tests, set `AIDES_GITHUB_ZIP` to the absolute path of the final archive and run `AIDES_ENABLE_MLX=0 swift test --filter ComponentDeliveryTests` from the app checkout. This uses real host bindings and QuickJS with mock HTTP responses and temporary credentials.
 
 ### Unreleased behavior
 
-The source manifest still says 1.3.0. The following changes require an
-updated Aides host and paired client. They are absent from the signed 1.3.0
-archive.
+The 1.4.0 candidate requires Aides 0.8.3 and a paired client with Chat
+summary support. These features are absent from the signed 1.3.0 archive.
 
+- Ask Chat to list open pull requests in the selected repository or check
+  one PR at its selected head commit. The read-only summary shows the
+  repository, PR number and head SHA. A list includes titles. An inspection
+  shows available check runs separately from the discussion. Unknown private
+  checks mean that access or evidence was insufficient. A successful read
+  alone cannot establish that all checks passed.
+- Viewing a summary makes no new GitHub request. Open the authorized
+  **Pull requests** view for the full discussion. Each post still needs a
+  separate review and approval. If the source is no longer available, check
+  the binding and request a fresh read.
 - With **Checks and comments**, allow **Read discussion comments** or
   **Read the latest check runs for a head commit** independently. The view
   can show up to three pages of ten check runs and five pages of twenty
@@ -142,9 +157,8 @@ Use a disposable debug AidesServer and the [isolated developer flow](https://git
 
 Follow the [contribution guide](CONTRIBUTING.md) and include a synthetic
 regression test. Keep the README and [changelog](CHANGELOG.md) in the
-repository root. Before distributing the development changes, choose a
-new version, set the minimum to the first released host with the required
-features and test both upgrade paths. Preserve every signed archive.
+repository root. Before distributing the development changes, verify host compatibility
+and test both upgrade paths. Preserve every signed archive.
 
 Only a release maintainer may tag a reviewed commit on the protected default branch. Use a stable vX.Y.Z tag matching the manifest. Tag checks use read-only access. The [central publisher](https://github.com/Aides-Project/components/tree/main/registry) verifies the source identity, tag, commit and successful checks before signing a recommendation. A tag alone does not make the package available. Official GitHub Releases are for release notes and subscriptions only. Do not upload assets manually or move an existing tag.
 

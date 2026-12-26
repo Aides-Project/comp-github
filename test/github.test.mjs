@@ -232,3 +232,86 @@ test('escaped text cannot exhaust the result frame or displace the other section
   assert.ok(out.items.some(item=>item.detail===long))
   assert.ok(Buffer.byteLength(JSON.stringify(out)) < 1024*1024)
 })
+
+test('Chat shows only the selected PR and checks from two read-only receipts', () => {
+  const list = ['items.title','items.repository','items.number','items.sha']
+  const inspect = ['repository','number','sha','checksStatus','runs.checkName','runs.outcome']
+  assert.deepEqual(view.chat, [
+    {mode:'summary', connector:'repository', operation:'open-pulls', layout:'list', fields:list},
+    {mode:'summary', connector:'repository', operation:'inspect', layout:'list', fields:inspect}
+  ])
+  for (const card of view.chat) {
+    assert.ok(op(card.operation).availability.includes('agent'))
+    assert.deepEqual(op(card.operation).effects,['read','outbound'])
+    for (const path of card.fields) {
+      let schema=op(card.operation).output
+      for(const part of path.split('.')) {
+        if(schema.type==='array') schema=schema.items
+        schema=schema.properties[part]
+      }
+      assert.ok(['string','integer'].includes(schema.type))
+      assert.equal(schema.format,undefined)
+    }
+  }
+
+  const result=execute('open-pulls',query,()=>({items:[
+    {...row(1),repository:'other/repo',base:{repo:{full_name:'other/repo'}},token:'unselected'}
+  ]}))
+  assert.equal(result.items[0].repository,resource)
+  assert.equal(result.items[0].sha,selection.sha)
+  assert.doesNotMatch(JSON.stringify(result), /unselected|other\/repo/)
+  assert.deepEqual(execute('open-pulls',query,()=>({items:[]})).items,[])
+  const clipped=execute('open-pulls',query,()=>({items:[{...row(1),title:'x'.repeat(255)+'🌿'}]}))
+  assert.equal(clipped.partial,true)
+  assert.equal(clipped.items[0].title,'x'.repeat(255))
+
+  const out=execute('inspect',selection,name=>name==='checks'?{data:{total_count:3,check_runs:[
+    {name:'Build',head_sha:selection.sha,conclusion:'failure',token:'ignore',html_url:'https://example.invalid'},
+    {name:'Tests',status:'in_progress'},
+    {name:'Other',status:'arbitrary unverified value'}
+  ]}}:discussion)
+  assert.equal(out.repository,resource)
+  assert.equal(out.number,selection.number)
+  assert.equal(out.sha,selection.sha)
+  assert.equal(out.checksStatus,'ok')
+  assert.deepEqual(out.runs,[{checkName:'Build',outcome:'failure'},
+    {checkName:'Tests',outcome:'in_progress'}, {checkName:'Other',outcome:'unknown'}])
+  assert.ok(out.items.some(row=>row.detail==='Discuss'))
+})
+
+test('Unknown checks never borrow a result from discussion or another revision',()=>{
+  for(const code of ['patChecks','denied','expired','missing']) {
+    const out=execute('inspect',selection,name=>name==='checks'?failure(code):
+      {items:[{kind:'Check',name:'CI',body:'success',runs:[{checkName:'CI',outcome:'success'}]}]})
+    assert.equal(out.checksStatus,code)
+    assert.equal(out.commentsStatus,'ok')
+    assert.deepEqual(out.runs,[])
+    assert.equal(out.partial,true)
+  }
+  const empty=execute('inspect',selection,name=>name==='checks'?runs(0):discussion)
+  assert.equal(empty.checksStatus,'empty')
+  assert.deepEqual(empty.runs,[])
+  const mismatch=execute('inspect',selection,name=>name==='comments'?discussion:
+    {data:{total_count:1,check_runs:[{head_sha:'b'.repeat(40),name:'CI',conclusion:'success'}]}})
+  assert.equal(mismatch.checksStatus,'failed')
+  assert.deepEqual(mismatch.runs,[])
+  for(const resource of ['https://example.invalid/secret','example/..','a/b/c','/Users/demo']) {
+    assert.throws(()=>execute('open-pulls',{...query,resource},assert.fail),/Invalid pull/)
+    assert.throws(()=>execute('inspect',{...selection,resource},assert.fail),/valid pull/)
+  }
+})
+
+test('Chat retains only earlier verified check rows after an interrupted continuation',()=>{
+  const out=execute('inspect',selection,(name,args)=>name==='comments'?discussion:
+    args.page===1 ? runs(11) : failure('expired'))
+  assert.equal(out.partial,true)
+  assert.equal(out.checksStatus,'expired')
+  assert.equal(out.runs.length,10)
+  assert.ok(out.runs.every(item=>item.outcome==='success'))
+  const long='\u0002'.repeat(1600)
+  const full=execute('inspect',selection,(name,{page})=>name==='checks'?
+    {data:{total_count:30,check_runs:Array.from({length:10},()=>({name:long,status:long}))}}:
+    {items:Array.from({length:20},(_,i)=>({id:i+page*20,body:long}))})
+  assert.ok(Buffer.byteLength(JSON.stringify(full)) < 1024*1024)
+  assert.ok(full.runs.length>0 && full.runs.every(item=>item.outcome==='unknown'))
+})

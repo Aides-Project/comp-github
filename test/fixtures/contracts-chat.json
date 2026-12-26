@@ -1,0 +1,307 @@
+[
+  {
+    "connector": "repository",
+    "operation": "open-pulls",
+    "caller": "agent",
+    "input": {
+      "resource": "example/demo",
+      "state": "open",
+      "limit": 15
+    },
+    "expect": "accept",
+    "output": {
+      "items": [
+        {
+          "number": 17,
+          "title": "Keep offline samples isolated",
+          "author": "river",
+          "state": "open",
+          "sha": "1111111111111111111111111111111111111111",
+          "id": "example/demo#17",
+          "headSource": "same",
+          "repository": "example/demo"
+        },
+        {
+          "number": 12,
+          "title": "Verify the response before marking a comment sent",
+          "author": "sky",
+          "state": "open",
+          "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "id": "example/demo#12",
+          "headSource": "fork",
+          "repository": "example/demo"
+        }
+      ],
+      "pages": 1,
+      "partial": false
+    }
+  },
+  {
+    "connector": "repository",
+    "operation": "open-pulls",
+    "caller": "agent",
+    "input": {
+      "resource": "example/demo",
+      "state": "open",
+      "limit": 15
+    },
+    "expect": "accept",
+    "output": {
+      "items": [],
+      "partial": false,
+      "pages": 1
+    }
+  },
+  {
+    "connector": "repository",
+    "operation": "open-pulls",
+    "caller": "agent",
+    "input": {
+      "resource": "example/demo",
+      "state": "open",
+      "limit": 15
+    },
+    "expect": "deny",
+    "output": {
+      "items": [
+        {
+          "number": 17,
+          "title": "Missing target"
+        }
+      ],
+      "partial": false,
+      "pages": 1
+    }
+  },
+  {
+    "connector": "repository",
+    "operation": "inspect",
+    "caller": "agent",
+    "input": {
+      "resource": "example/demo",
+      "number": 17,
+      "sha": "1111111111111111111111111111111111111111"
+    },
+    "expect": "accept",
+    "output": {
+      "repository": "example/demo",
+      "number": 17,
+      "sha": "1111111111111111111111111111111111111111",
+      "items": [
+        {
+          "kind": "Check",
+          "name": "Build",
+          "detail": "failure"
+        },
+        {
+          "kind": "Comments",
+          "name": "",
+          "detail": "empty"
+        }
+      ],
+      "checksStatus": "ok",
+      "commentsStatus": "empty",
+      "partial": false,
+      "checksPages": 1,
+      "commentsPages": 1,
+      "runs": [
+        {
+          "checkName": "Build",
+          "outcome": "failure"
+        }
+      ]
+    }
+  },
+  {
+    "connector": "repository",
+    "operation": "inspect",
+    "caller": "agent",
+    "input": {
+      "resource": "example/demo",
+      "number": 17,
+      "sha": "1111111111111111111111111111111111111111"
+    },
+    "expect": "accept",
+    "output": {
+      "items": [
+        {
+          "kind": "Checks",
+          "name": "",
+          "detail": "patChecks"
+        },
+        {
+          "kind": "Comment",
+          "name": "river",
+          "detail": "Ready to discuss"
+        }
+      ],
+      "partial": true,
+      "checksStatus": "patChecks",
+      "commentsStatus": "ok",
+      "checksPages": 0,
+      "commentsPages": 1,
+      "repository": "example/demo",
+      "number": 17,
+      "sha": "1111111111111111111111111111111111111111",
+      "runs": []
+    }
+  },
+  {
+    "connector": "repository",
+    "operation": "inspect",
+    "caller": "agent",
+    "input": {
+      "resource": "example/demo",
+      "number": 17,
+      "sha": "1111111111111111111111111111111111111111"
+    },
+    "expect": "deny",
+    "output": {
+      "repository": "example/demo",
+      "number": 17,
+      "sha": "1111111111111111111111111111111111111111",
+      "items": [
+        {
+          "kind": "Check",
+          "name": "Build",
+          "detail": "failure"
+        },
+        {
+          "kind": "Comments",
+          "name": "",
+          "detail": "empty"
+        }
+      ],
+      "checksStatus": "ok",
+      "commentsStatus": "empty",
+      "partial": false,
+      "checksPages": 1,
+      "commentsPages": 1,
+      "runs": [
+        {
+          "checkName": "Build",
+          "outcome": "ok"
+        }
+      ]
+    }
+  },
+  {
+    "connector": "repository",
+    "operation": "inspect",
+    "caller": "agent",
+    "input": {
+      "resource": "example/demo",
+      "number": 17,
+      "sha": "1111111111111111111111111111111111111111"
+    },
+    "expect": "deny",
+    "output": {
+      "repository": "example/demo",
+      "number": 17,
+      "sha": "1111111111111111111111111111111111111111",
+      "items": [
+        {
+          "kind": "Check",
+          "name": "Build",
+          "detail": "failure"
+        },
+        {
+          "kind": "Comments",
+          "name": "",
+          "detail": "empty"
+        }
+      ],
+      "checksStatus": "ok",
+      "commentsStatus": "empty",
+      "partial": false,
+      "checksPages": 1,
+      "commentsPages": 1,
+      "runs": [
+        {
+          "checkName": "Build",
+          "outcome": "failure",
+          "body": "Comment"
+        }
+      ]
+    }
+  },
+  {
+    "connector": "repository",
+    "operation": "inspect",
+    "caller": "agent",
+    "input": {
+      "resource": "example/demo",
+      "number": 17,
+      "sha": "1111111111111111111111111111111111111111",
+      "body": "Do not post"
+    },
+    "expect": "deny",
+    "output": {
+      "repository": "example/demo",
+      "number": 17,
+      "sha": "1111111111111111111111111111111111111111",
+      "items": [
+        {
+          "kind": "Check",
+          "name": "Build",
+          "detail": "failure"
+        },
+        {
+          "kind": "Comments",
+          "name": "",
+          "detail": "empty"
+        }
+      ],
+      "checksStatus": "ok",
+      "commentsStatus": "empty",
+      "partial": false,
+      "checksPages": 1,
+      "commentsPages": 1,
+      "runs": [
+        {
+          "checkName": "Build",
+          "outcome": "failure"
+        }
+      ]
+    }
+  },
+  {
+    "connector": "repository",
+    "operation": "inspect",
+    "caller": "widget",
+    "input": {
+      "resource": "example/demo",
+      "number": 17,
+      "sha": "1111111111111111111111111111111111111111"
+    },
+    "expect": "deny",
+    "output": {
+      "repository": "example/demo",
+      "number": 17,
+      "sha": "1111111111111111111111111111111111111111",
+      "items": [
+        {
+          "kind": "Check",
+          "name": "Build",
+          "detail": "failure"
+        },
+        {
+          "kind": "Comments",
+          "name": "",
+          "detail": "empty"
+        }
+      ],
+      "checksStatus": "ok",
+      "commentsStatus": "empty",
+      "partial": false,
+      "checksPages": 1,
+      "commentsPages": 1,
+      "runs": [
+        {
+          "checkName": "Build",
+          "outcome": "failure"
+        }
+      ]
+    }
+  }
+]

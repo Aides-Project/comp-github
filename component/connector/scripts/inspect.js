@@ -1,7 +1,8 @@
 // Read only the selected repository. A fork head never grants access to
 // another repository. Only the broker can decide whether to dispatch a read.
 function main({resource, number, sha, headSource = 'unknown'}, sdk) {
-  if (!resource || !Number.isSafeInteger(number) || number < 1 ||
+  if (typeof resource !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}\/(?!\.{1,2}$)[A-Za-z0-9_.-]{1,100}$/.test(resource) ||
+      !Number.isSafeInteger(number) || number < 1 ||
       typeof sha !== 'string' || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(sha) ||
       !['same', 'fork', 'unknown'].includes(headSource)) {
     throw new Error('Choose a valid pull request')
@@ -107,6 +108,14 @@ function main({resource, number, sha, headSource = 'unknown'}, sdk) {
     if (!['ok','empty','forkEmpty'].includes(section.status)) partial = true
     items.push(...section.rows)
   }
-  return {items, partial, checksStatus:checks.status, commentsStatus:comments.status,
+  // The View keeps the mixed result. Chat gets a separate, closed list
+  // built only from validated check rows, never discussion or raw errors.
+  const outcomes = new Set(['success','failure','skipped','neutral','action_required','cancelled',
+    'timed_out','stale','startup_failure','queued','in_progress','requested','waiting','pending','completed'])
+  const runs = checks.rows.map(({name, detail}) => ({
+    checkName:name, outcome:outcomes.has(detail) ? detail : 'unknown'
+  }))
+  return {repository:resource, number, sha, runs,
+          items, partial, checksStatus:checks.status, commentsStatus:comments.status,
           checksPages:checks.pages, commentsPages:comments.pages}
 }
