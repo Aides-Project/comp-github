@@ -88,10 +88,7 @@ Area’s account or Chat history.
 
 Read [AGENTS.md](AGENTS.md) and use Node.js 24.12 or later. The tests use synthetic inputs and a simulated SDK. They do not access GitHub.
 
-The shared workflows still reference the tools for the signed package.
-Use a reviewed checkout of the components tools with Chat summary support
-for 1.4.0. Until that revision is published and both pins are updated,
-substitute that checkout for the first two commands below.
+Use Node.js 24.12 or later and the [pinned component tools](.github/workflows/check.yml) with `chatSummary` v1 support. Run these commands from the repository root.
 
 ```sh
 git clone https://github.com/Aides-Project/components.git .aides-tools
@@ -151,7 +148,7 @@ with the same keys. Missing translations use English. Keep IDs, option values,
 paths, operation inputs, and approval details unchanged. Check coverage with
 `node .aides-tools/cli/index.mts locales component` with the pinned tools checkout.
 
-Use a disposable debug AidesServer and the [isolated developer flow](https://github.com/Aides-Project/components/blob/828107a216a45b46ed651277db66817246dd186d/docs/development.md#reproduce-an-isolated-installation) for ZIP checks. Production uses only the official signed catalog.
+Use a disposable debug AidesServer and the [isolated developer flow](https://github.com/Aides-Project/components/blob/fb38dca1f923a86fb6eb452a2a873de701b58a26/docs/development.md#reproduce-an-isolated-installation) for ZIP checks. Production uses only the official signed catalog.
 
 ## Contributing
 
